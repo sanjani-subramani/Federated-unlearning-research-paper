@@ -1,0 +1,22 @@
+{
+  "n_samples": 814277,
+  "n_writers": 3597,
+  "n_classes": 62,
+  "label_column": "character",
+  "samples_per_writer": {
+    "mean": 226.37670280789547,
+    "std": 88.8458423319014,
+    "min": 18,
+    "max": 583,
+    "median": 178.0
+  },
+  "writers_with_>=100": 3558,
+  "subset": {
+    "n_writers": 100,
+    "total_samples": 24654,
+    "mean": 246.54,
+    "std": 94.22647398687907,
+    "min": 102,
+    "max": 433
+  }
+}
