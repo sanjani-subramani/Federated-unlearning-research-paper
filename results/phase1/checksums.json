@@ -1,0 +1,33 @@
+{
+  "splits": {
+    "data/splits/cifar10_dirichlet_alpha0.01.json": "6d0055088c58df06a8bb788bf7fb8f09f98d707f567a48bb96815b7a1dc08baa",
+    "data/splits/cifar10_dirichlet_alpha0.1.json": "00ed06c7da80927b293df0782b1f0d1928f0164303eccafa7b9d422217077c7e",
+    "data/splits/cifar10_dirichlet_alpha0.5.json": "e12ea8090d6d56d9bfdab7d8d3baf93e30e21c49780ef964598d82b2564cbd5b",
+    "data/splits/femnist_clients.json": "54ea1da536aa491cb3ef958175de01f838df9e8761bc690bccb1fa1060bf31c9",
+    "data/splits/fmnist_dirichlet_alpha0.01.json": "a8d54f2635aa532bd117499f9e3a2ae2a793be2d063aa309d7aa5a8b3a4e80f4",
+    "data/splits/fmnist_dirichlet_alpha0.1.json": "c7880518065fe6f4173c6f0d48affcd71e34f95e89559503d0b6f94253e4fe90",
+    "data/splits/fmnist_dirichlet_alpha0.5.json": "45a4b76e577bed2ad099f24ab01a8998b815c0e215ddd93c18c9016553e8ddb0"
+  },
+  "raw_files": {
+    "data/raw/hf_cache/flwrlabs___femnist/default/0.0.0/df739a2b09df2b5cc1ec93107659b9a9a8566487/femnist-train.arrow": {
+      "bytes": 273037032,
+      "sha256": "9456f5d4a36a57bd3f381711427c3c74303e509638896854cabb4921a641e5e1"
+    },
+    "data/raw/hf_cache/uoft-cs___cifar10/plain_text/0.0.0/0b2714987fa478483af9968de7c934580d0bb9a2/cifar10-test.arrow": {
+      "bytes": 22806072,
+      "sha256": "b37399b84e3f70eda10813a7ec6f5a4a6be2d0b686fe4549936c0d5cbd33a158"
+    },
+    "data/raw/hf_cache/uoft-cs___cifar10/plain_text/0.0.0/0b2714987fa478483af9968de7c934580d0bb9a2/cifar10-train.arrow": {
+      "bytes": 114018568,
+      "sha256": "29b574d534d6625c23a36e17d801eca805850044e15f127ab0a4074b78fe0f48"
+    },
+    "data/raw/hf_cache/zalando-datasets___fashion_mnist/fashion_mnist/0.0.0/531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2/fashion_mnist-test.arrow": {
+      "bytes": 5267048,
+      "sha256": "fcfa772ac1ec2068164149f49126a067a7ab51ec170707a3813f2da147e7d2e1"
+    },
+    "data/raw/hf_cache/zalando-datasets___fashion_mnist/fashion_mnist/0.0.0/531be5e2ccc9dba0c201ad3ae567a4f3d16ecdd2/fashion_mnist-train.arrow": {
+      "bytes": 31493320,
+      "sha256": "e5baf1cbe502dcb882f912b507caab7d5c6cc618b06c6c6bceb469cfd91d70b6"
+    }
+  }
+}
