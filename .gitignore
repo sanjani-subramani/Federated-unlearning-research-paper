@@ -56,3 +56,4 @@ papers/
 
 # Smoke-test outputs
 results/smoke_test/
+results/smoke_test_attacks/
