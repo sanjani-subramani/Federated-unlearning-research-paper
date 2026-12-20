@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Preliminary smoke-test defense: share of rounds flagged per requester (reject at $\geq 0.5$). In the poisoned run client~0 holds 145 poisoned samples (50\% rate, 3 local epochs).}
+\label{tab:defense}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccc}
+\toprule
+Client & Clean & Decision & Poisoned & Decision \\
+\midrule
+0 & 0.30 & accept & 0.70 & reject \\
+1 & 0.00 & accept & 0.10 & accept \\
+2 & 0.00 & accept & 0.20 & accept \\
+3 & 0.00 & accept & 0.20 & accept \\
+4 & 0.00 & accept & 0.10 & accept \\
+\bottomrule
+\end{tabular}
+\end{table}

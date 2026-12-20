@@ -1,0 +1,334 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\providecommand{\pending}{\textbf{[Results pending full-scale GPU experiments.]}}
+\hyphenation{op-tical net-works semi-conduc-tor}
+
+\begin{document}
+
+\title{Privacy-Certified, Adaptive-Adversary-Resilient, and Verifiable Data-Free Personalized Federated Unlearning}
+\author{Sanjani Subramani%
+\thanks{S. Subramani is with the project 24BCE1867 (affiliation to be completed).}}
+\markboth{Draft manuscript}{Subramani: Privacy-Certified Data-Free Personalized Federated Unlearning}
+\maketitle
+
+\begin{abstract}
+Federated unlearning removes the influence of a client from a trained federated model so that data-protection rules such as the right to be forgotten can be honoured without retraining from scratch. Recent work shows that the unlearning step itself is a new attack surface: a curious server can reconstruct forgotten samples from the parameter change, a malicious client can poison the model and then trigger the damage with an unlearning request, and nobody can check that the server did what it claims. Existing defenses address these problems one at a time and, to the best of the author's knowledge, none of them targets data-free unlearning for personalized models. This paper presents a framework built on the data-free personalized unlearner Mimir that combines three layers. First, the distillation used for unlearning is made differentially private through per-sample gradient clipping and Gaussian noise, with a R\'enyi-DP accountant that stops the procedure when the budget is spent. Second, an anomaly detector screens every unlearning request using the requester's norm and direction statistics from training, and rejects suspicious requests. Third, a hash-chained training log and Pedersen commitments give an auditor a proof that the retained-only reference aggregation was formed from the logged updates; this proves log integrity, not actual forgetting. A CPU smoke test on five FEMNIST clients is reported: the budget accounting, the proof and the rejection of a poisoned requester work as designed, while utility drops under noise and no privacy gain against the evaluated attacks can yet be claimed. The full-scale evaluation on four datasets and three attacks is specified but still pending.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Federated unlearning, differential privacy, personalized federated learning, backdoor, verifiable unlearning, model inversion.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{F}{ederated} learning (FL) lets many parties train a shared model without moving their raw data \cite{mcmahan2017fedavg}. Privacy regulation, most prominently the right to erasure in the GDPR \cite{gdpr2016}, adds a second requirement: when a participant withdraws, its contribution must be removed from the model. Retraining from scratch is the gold standard, but it is expensive in federated settings, which has motivated a family of federated unlearning (FU) methods that approximate retraining much more cheaply \cite{liu2021federaser,wu2025mimir}. FedEraser, for example, replays stored historical updates with a short calibration phase \cite{liu2021federaser}, while Mimir removes a client from a \emph{personalized} model without needing any client data or stored updates at unlearning time \cite{wu2025mimir}.
+
+Making unlearning efficient is only half of the problem. Three open challenges appear as soon as unlearning is deployed in an adversarial environment.
+\begin{enumerate}
+\item \textbf{Privacy leakage through unlearning.} An honest-but-curious server that records the model before and after unlearning can analyse the parameter difference and reconstruct features or labels of the forgotten data \cite{zhou2026fuia}. Unlearning then \emph{creates} the leakage it is meant to prevent. The same observation motivates the game-theoretic view of extra privacy leakage in centralized unlearning \cite{liu2025game}.
+\item \textbf{Malicious unlearning requests.} Unlearning requests are an input channel controlled by clients. A client can craft data, train with it, and later submit the unlearning request so that the unlearning procedure steers the model to a place the attacker chose \cite{zhang2025trojan,chen2025fedmua}.
+\item \textbf{No verifiability.} A client that asked for deletion has no means to check that the server actually removed its contribution. Verification schemes exist \cite{gao2024verifi,liu2026pvfunlearn} but are not designed for data-free personalized unlearning.
+\end{enumerate}
+
+\textbf{Gap.} Prior work addresses these challenges in isolation. Attack papers expose leakage \cite{zhou2026fuia} or malicious requests \cite{zhang2025trojan,chen2025fedmua}; defenses typically cover one of them, such as verification \cite{gao2024verifi,liu2026pvfunlearn}, a combination of differential privacy and verification \cite{goswami2025priveraserverify}, or robustness to poisoning during unlearning \cite{wang2025unlearnguard}. To the best of the author's knowledge no existing method combines a formal privacy budget, a screen for malicious requests, and a verification artefact in the data-free personalized setting.
+
+\textbf{Contributions.} This paper makes the following contributions.
+\begin{itemize}
+\item A \emph{DP-certified} version of Mimir's adversarial distillation: per-sample clipping, Gaussian noise, and a R\'enyi-DP accountant that tracks the budget over all distillation steps and halts when it is exhausted (Section~\ref{sec:dp}).
+\item An \emph{anomaly-based defense} that scores every unlearning request from the requester's training-time update norms and directions and rejects suspicious ones (Section~\ref{sec:defense}).
+\item A \emph{verification layer} combining a hash-chained round log with Pedersen commitments to projected updates, with an explicit statement of what it does and does not prove (Section~\ref{sec:verify}).
+\item An integrated pipeline and an open implementation, a CPU smoke test of all components, and a fully specified evaluation protocol on four real datasets against three attacks (Sections~\ref{sec:setup} and~\ref{sec:results}). Full-scale GPU results are still pending and are marked as such throughout.
+\end{itemize}
+
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} states the system and threat model, Section~\ref{sec:method} presents the method, Sections~\ref{sec:setup} and~\ref{sec:results} describe and report the evaluation, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.
+
+\section{Related Work}\label{sec:related}
+\subsection{Federated Unlearning}
+Machine unlearning removes the influence of training data from a model \cite{cao2015forget}. Exact approaches retrain, or retrain only affected shards \cite{bourtoule2021machine}; approximate approaches modify the trained model directly. In federated learning the unit of removal is usually a client. FedEraser stores the historical updates of every round and, at deletion time, reconstructs a model by replaying the retained clients' stored updates with a short calibration training that supplies new directions while the stored updates supply step lengths \cite{liu2021federaser}. This needs storage at the server and some computation on retained clients. Mimir targets \emph{personalized} FL and is \emph{data-free}: a generator produces pseudo-samples, and a student model is trained so that it matches a retained-client teacher while moving away from a teacher that carries the forgotten client's descriptor, preserving utility on the remaining clients in non-IID settings \cite{wu2025mimir}. Data-free methods are attractive because neither clients' data nor historical updates are needed during unlearning, which is why this paper builds on Mimir.
+
+\subsection{Privacy Attacks on Unlearning}
+Gradient and update leakage in FL is well studied \cite{zhu2019deep,geiping2020inverting}, and membership inference asks whether a given sample was in the training set \cite{shokri2017membership}. Unlearning adds a new signal: the difference between the models before and after deletion. The federated unlearning inversion attack (FUIA) uses an honest-but-curious server that records parameter changes during unlearning, separates the signal of the forgotten data and reconstructs its features or labels by gradient inversion, for sample, client and class unlearning alike \cite{zhou2026fuia}. In centralized unlearning, the discrepancy between the original and unlearned models has likewise been shown to leak the target sample, and a game-theoretic unlearning scheme that trades off unlearning against privacy protection has been proposed to mitigate it \cite{liu2025game}. These defenses are empirical; they do not give a formal guarantee.
+
+\subsection{Malicious Unlearning}
+The Trojan attack on machine unlearning shows that an adversary can craft poisonous data and exploit the unlearning request to steer the model, targeting fast retraining-based unlearning, and supports the claim with an analysis of the poisonous data's gradient \cite{zhang2025trojan}. In federated learning, FedMUA studies malicious unlearning attacks in which clients craft unlearning requests to change the global model's behaviour \cite{chen2025fedmua}. Related work on poisoning during the unlearning phase proposes the UnlearnGuard defense, which filters client updates by checking server-side estimates of them \cite{wang2025unlearnguard}. The defense in this paper is different in kind: it screens the \emph{request} using the requester's training history before any unlearning is run.
+
+\subsection{Verification}
+VeriFi lets participants check whether their data was removed by combining marker-based verification with the unlearning process \cite{gao2024verifi}. PVFUnlearn targets hierarchical edge-assisted FL: updates are split into sign and magnitude, the magnitude is Paillier-encrypted \cite{paillier1999public}, and Pedersen commitments \cite{pedersen1991noninteractive} bind clients to what they submitted so that aggregation and the calibrated unlearning step can be verified against malicious edge servers \cite{liu2026pvfunlearn}. PrivEraserVerify combines differential privacy with a fingerprint-based verification on top of a checkpointed FedEraser-style process \cite{goswami2025priveraserverify}. The verification layer of this paper borrows the commitment idea of PVFUnlearn but is deliberately lighter (Section~\ref{sec:verify}).
+
+\subsection{Positioning}
+Table~\ref{tab:related} summarises which properties each work provides. The entries for \cite{goswami2025priveraserverify,wang2025unlearnguard,chen2025fedmua} are based on the abstracts and summaries of those papers, not on a full reading, and ``partial'' means that the property is addressed in a restricted way. To the best of the author's knowledge, no prior method provides all five properties in the data-free personalized setting.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Properties of related work. Y: provided, P: partial or empirical only, N: not provided, A: attack paper (no defense of this kind).}
+\label{tab:related}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Work & Data-free & Personal. & Formal DP & Req. screen & Verif. \\
+\midrule
+FedEraser \cite{liu2021federaser} & N & N & N & N & N \\
+Mimir \cite{wu2025mimir} & Y & Y & N & N & N \\
+Game-theoretic MU \cite{liu2025game} & N & N & P & N & N \\
+FUIA \cite{zhou2026fuia} & \multicolumn{5}{c}{A (model inversion attack)} \\
+Trojan \cite{zhang2025trojan} & \multicolumn{5}{c}{A (malicious unlearning attack)} \\
+FedMUA \cite{chen2025fedmua} & N & N & N & P & N \\
+UnlearnGuard \cite{wang2025unlearnguard} & N & N & N & P & N \\
+VeriFi \cite{gao2024verifi} & N & N & N & N & Y \\
+PVFUnlearn \cite{liu2026pvfunlearn} & N & N & N & N & Y \\
+PrivEraserVerify \cite{goswami2025priveraserverify} & N & N & Y & N & Y \\
+\midrule
+This paper & Y & Y & Y & P & P \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Formulation}\label{sec:problem}
+\subsection{System Model}
+There are $N$ clients, each holding a private dataset $D_i$ drawn from a distribution that may differ across clients (non-IID). Training follows personalized FL in the style of Mimir \cite{wu2025mimir}: a shared CNN backbone with a feature extractor $\theta$ and a linear head $\phi$, a shared base prompt and prompt generator, and a \emph{private descriptor} $d_i$ per client that is never aggregated. A client's prompt is produced from the shared prompt generator and its descriptor, and refines the backbone features before classification. In each round $t$ a subset $S_t$ of clients trains locally and the server aggregates their updates $\Delta_i^t$ by sample-weighted averaging as in FedAvg \cite{mcmahan2017fedavg}. The server keeps a log of the round updates' statistics and digests (Section~\ref{sec:verify}). After training, a set $\mathcal{F}$ of clients requests unlearning. The server must produce a model that has forgotten $\mathcal{F}$ and works for $\mathcal{R}$, the retained clients, without using any client's data: the only inputs are the trained model, the descriptors of $\mathcal{F}$ and the retained clients, and the server's own log.
+
+\subsection{Threat Model}
+Three adversaries are considered, each matching an open challenge of the introduction.
+\begin{enumerate}
+\item \textbf{Honest-but-curious server / observer.} It follows the protocol but records the model before and after unlearning and tries to reconstruct the forgotten data from the parameter difference (FUIA) or to decide whether a sample was a training member (MIA). It does not modify the log.
+\item \textbf{Malicious requesting client.} It trains on poisoned data (a backdoor) and then requests unlearning, hoping that the unlearning step manipulates the global model \cite{zhang2025trojan}. The attack implemented here is a simpler poisoned-client backdoor and not the gradient-matching construction of that work (Section~\ref{sec:setup}). The attacker is not assumed to know the detection thresholds; adaptive attackers are discussed as a limitation.
+\item \textbf{Auditor.} A third party who receives the log and a proof and wants to check that the retained-only reference aggregation corresponds to the logged client updates.
+\end{enumerate}
+
+\subsection{Goals}
+\begin{itemize}
+\item \textbf{Unlearning effectiveness}: the unlearned model should behave like a model that never saw $\mathcal{F}$, measured by accuracy on forgotten and retained clients and by attack success.
+\item \textbf{Privacy certification}: the whole unlearning computation satisfies $(\epsilon,\delta)$-DP with respect to the pseudo-sample distillation queries, with an explicit accounted $\epsilon$.
+\item \textbf{Adversary resilience}: suspicious requests are rejected before they change the model.
+\item \textbf{Verifiability}: an auditor can verify log integrity and the retained-only reference aggregation.
+\item \textbf{Utility preservation}: retained-client accuracy should degrade as little as possible for a given $\epsilon$.
+\end{itemize}
+
+\section{Proposed Method}\label{sec:method}
+\subsection{DP-Certified Unlearning}\label{sec:dp}
+\textbf{Base procedure.} Mimir unlearns with an adversarial data generator $G$ (noise to image), a \emph{student} $S$ (the trained backbone, evaluated with a retained descriptor $d_r$), a \emph{retained teacher} $T_R$ (the original backbone with $d_r$) and a \emph{forgotten teacher} $T_F$ (the original backbone with the forgotten descriptor $d_f$) \cite{wu2025mimir}. The student is trained to move its features away from those of $T_F$, to stay close to $T_R$'s softmax outputs, and to keep $T_R$'s attention maps:
+\begin{equation}
+\mathcal{L}_S=\mathcal{L}_F+\beta\mathcal{L}_K+\gamma\mathcal{L}_{att},
+\end{equation}
+where $\mathcal{L}_F$ is one minus the cosine similarity of the student and $T_F$ features, $\mathcal{L}_K=\tau^2\mathrm{KL}(T_R\,\|\,S)$ on temperature-softened outputs, and $\mathcal{L}_{att}$ is an attention-map distance on convolutional activations. The generator maximises $\mathcal{L}_F+\beta\mathcal{L}_K$. Here $\beta=5$, $\gamma=2$ and $\tau=2$.
+
+\textbf{Private distillation.} Each distillation step touches the teacher models on a batch of pseudo-samples, so DP-SGD style protection is applied to every gradient used to update the student. For a mini-batch of $B$ pseudo-samples with per-sample gradients $g_i$,
+\begin{equation}
+\tilde g_i=g_i\cdot\min\!\Big(1,\frac{C}{\|g_i\|_2}\Big),\quad
+\hat g=\frac1B\Big(\sum_{i=1}^B\tilde g_i+\mathcal{N}(0,\sigma^2C^2\mathbf{I})\Big),
+\end{equation}
+as in DP-SGD \cite{abadi2016dpsgd}; per-sample gradients are obtained by vectorised autograd. The generator is updated with a clipped and noised batch gradient (one application of the Gaussian mechanism per step). Because the pseudo-samples are fresh draws at every step, the sampling rate is one, and every noisy update is one full Gaussian mechanism.
+
+\textbf{R\'enyi accounting.} The Gaussian mechanism with noise multiplier $\sigma$ satisfies $(\alpha,\alpha/(2\sigma^2))$-R\'enyi DP \cite{mironov2017renyi}, and R\'enyi DP composes additively over $T$ steps. For $T$ steps at the sampling rate one the accountant therefore keeps $\varepsilon_\alpha=T\alpha/(2\sigma^2)$ for a grid of integer orders $\alpha$; the implementation also contains the integer-order subsampled-Gaussian expression \cite{wang2019subsampled}, checked numerically against Opacus \cite{yousefpour2021opacus}, although it is not needed at rate one. The conversion to $(\epsilon,\delta)$-DP is
+\begin{equation}
+\epsilon=\min_\alpha\Big[\varepsilon_\alpha+\log\tfrac{\alpha-1}{\alpha}-\tfrac{\log\delta+\log\alpha}{\alpha-1}\Big].
+\end{equation}
+Appendix~\ref{app:rdp} gives the derivation. The privacy budget is allocated up front: for a target $\epsilon$ and a planned number of steps $T$ (the sum of the student and generator steps), the smallest $\sigma$ that keeps the composed budget below the target is found by bisection. During unlearning, if one more step would exceed the target, the procedure stops, and the model and the accounted $(\epsilon,\delta)$ are returned.
+
+\textbf{Scope of the certificate.} The guarantee covers the released student weights with respect to the pseudo-sample distillation queries, i.e. it is the standard DP-SGD guarantee with the generated batch as the protected data. It does not by itself bound the influence of any single real record of the forgotten client on the teacher models. This distinction matters for interpretation and is returned to in Section~\ref{sec:discussion}.
+
+\subsection{Malicious-Request Defense}\label{sec:defense}
+The server's log stores, for every round and participating client, the $L_2$ norm of its update and the cosine similarity between that update and the mean of the \emph{other} participants' updates of the round (leave-one-out mean). A requester $c$ is screened as follows. In each round $r$ in which $c$ participated alongside at least two other clients, the round is flagged if
+\begin{equation}
+\|\Delta_c^r\|>\mathrm{med}_r+k\cdot\mathrm{MAD}_r\quad\text{or}\quad\cos(\Delta_c^r,\bar\Delta_{-c}^r)<\kappa,
+\end{equation}
+where $\mathrm{med}_r$ and $\mathrm{MAD}_r$ are the median and the median absolute deviation of the participants' norms in round $r$, $k=3$ and $\kappa=0.1$. The suspicion score is the share of participated rounds that are flagged, and the request is rejected when the score is at least $0.5$. Requiring a share of rounds, rather than a single flagged round, avoids rejecting honest clients because of one noisy round. If any requester in a request is rejected, the original model is returned unchanged together with a warning; otherwise DP unlearning runs. The thresholds $k,\kappa$ and the $0.5$ cut-off are fixed defaults and are not tuned on test results.
+
+A fallback \emph{sanitization} is also implemented for flagged requests that should not be rejected outright: each logged update of the requester is clipped to the honest median norm and projected onto the span of the top principal directions of the honest clients' updates. The experiments in this paper use the rejecting policy only.
+
+\subsection{Verifiable Unlearning}\label{sec:verify}
+The verification layer produces an artefact that an auditor can check without trusting the server's summary of what happened. It has two parts.
+
+\textbf{Hash chain.} For round $t$ the server computes
+$h_t=\mathrm{SHA256}\big(h_{t-1}\,\|\,\mathrm{H}(w_t)\,\|\,t\,\|\,\{(c,\mathrm{H}(\Delta_c^t))\}_{c\in S_t}\big)$ over a hash of the global parameters and the digests of the participants' updates. A second chain is recomputed with the forgotten clients' entries left out. The proof contains both chain heads, the hashes of the models before and after unlearning, the accounted DP parameters and a hash of the proof body. The auditor recomputes both chains from the log and compares.
+
+\textbf{Pedersen commitments.} Each client commits to a fixed public random projection of its update, quantised to $k=8$ integers $x_j$, with $\mathrm{Com}(x,r)=g^xh^r\bmod p$ in the order-$q$ subgroup of a 1536-bit safe prime group, where $h$ is derived by hashing so that $\log_g h$ is unknown \cite{pedersen1991noninteractive}. By the additive homomorphism, the auditor can check for every round that the product of the retained clients' commitments raised to their aggregation weights opens to the weighted sum of their projections $X=\sum_c w_cx_c$ and the weighted sum of the blinding values $R=\sum_c w_cr_c$:
+\begin{equation}
+\prod_{c\in\mathcal{R}_t}\mathrm{Com}_c^{\,w_c}\overset{?}{=}g^{X}h^{R}.
+\end{equation}
+The check fails if a forgotten client's commitment is included, if a commitment is altered, or if the claimed aggregate is wrong.
+
+\textbf{What this proves, and what it does not.} The proof shows the integrity of the logged training history and that the retained-only reference aggregate was formed from exactly the committed retained updates. It does \emph{not} prove that the unlearned model statistically forgot anything, nor that the server ran the DP distillation honestly; this would need proofs of the distillation computation, which is future work. Unlike PVFUnlearn \cite{liu2026pvfunlearn}, no Paillier encryption is used, the auditor sees the logged update statistics, and there is no edge/cloud hierarchy. In the implementation the blinding values are derived from a master key standing in for the clients' private randomness.
+
+\subsection{Integration}
+Algorithm~\ref{alg:pipeline} composes the three layers. The defense is evaluated first so that no privacy budget is spent on a rejected request; the proof is produced only for an accepted request.
+
+\begin{algorithm}[t]
+\caption{Proposed unlearning pipeline}\label{alg:pipeline}
+\begin{algorithmic}[1]
+\Require trained Mimir model $M$, round log $\mathcal{L}$, forgotten set $\mathcal{F}$, budget $(\epsilon,\delta)$, clip $C$, defense parameters $(k,\kappa,\rho)$
+\For{each $f\in\mathcal{F}$}
+  \State $(\text{flag}_f,s_f)\gets\textsc{DetectMalicious}(f,\mathcal{L};k,\kappa,\rho)$
+\EndFor
+\If{any $\text{flag}_f$}
+  \State \Return $M$, report with warning \Comment{request rejected}
+\EndIf
+\State $T\gets$ planned student and generator steps; $\sigma\gets\textsc{Calibrate}(\epsilon,\delta,T)$
+\State $S\gets$ copy of $M$; $\mathcal{A}\gets$ new RDP accountant
+\For{unlearning round $u=1,\dots,U$}
+  \For{$K$ student steps}
+    \If{$\mathcal{A}$ would exceed $\epsilon$} \textbf{stop} \EndIf
+    \State draw pseudo-samples with $G$; per-sample gradients of $\mathcal{L}_S$; clip to $C$; add $\mathcal{N}(0,\sigma^2C^2)$
+    \State update $S$; $\mathcal{A}.\textsc{step}(\sigma)$
+  \EndFor
+  \State clipped and noised generator step; $\mathcal{A}.\textsc{step}(\sigma)$
+\EndFor
+\State $(\epsilon_{\text{spent}},\delta)\gets\mathcal{A}.\textsc{Epsilon}(\delta)$
+\State $\pi\gets\textsc{Proof}(M,S,\mathcal{L},\mathcal{F})$; verify $\pi$ against $\mathcal{L}$
+\State \Return $S$, $\pi$, $(\epsilon_{\text{spent}},\delta)$, report
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsection{Analysis}\label{sec:analysis}
+\textbf{Privacy.} Each noisy update is a Gaussian mechanism applied to a clipped quantity, so by composition of R\'enyi DP the sequence of released student states satisfies the accounted $(\epsilon,\delta)$-DP with respect to the pseudo-sample queries. The final model, the proof and any statistic computed from the model are post-processing and cost no additional budget. The defense reads only the server's log and spends no budget, but the log itself contains update norms and cosines of real clients, which are not covered by this certificate (Section~\ref{sec:discussion}).
+
+\textbf{Defense behaviour.} A rejected request leaves the model bit-identical, so a rejected malicious request cannot change retained clients' accuracy. The price is the false-reject rate: an honest client whose updates are legitimately unusual (for example a client with a rare class distribution in a strongly non-IID split) may be flagged. The share-of-rounds rule trades this against missed detections; both rates must be measured on the full-scale runs.
+
+\textbf{Verification soundness (informal).} Forging a different history that yields the same chain head requires a SHA-256 collision. Replacing a committed projection by another value that opens to the same commitment requires either breaking the binding property of the Pedersen scheme, which reduces to computing a discrete logarithm in the group, or guessing a consistent blinding aggregate. The hiding property is perfect for a single commitment, but the auditor is also given the quantised projections in the log, so no confidentiality of updates is claimed.
+
+\textbf{Cost.} Let $P$ be the number of model parameters, $B$ the pseudo-sample batch and $T$ the number of distillation steps. Per-sample gradients make a step roughly $B$ times as memory-hungry as an ordinary step if computed naively; the vectorised implementation keeps time at a small multiple of a standard step. Logging costs one pass over each update to compute the norm, cosine, digest and $k=8$ projections, plus $2k$ modular exponentiations per client and round for the commitments. The proof is generated and checked in a time that grows linearly with the number of logged rounds and clients.
+
+\section{Experimental Setup}\label{sec:setup}
+\subsection{Datasets}
+Four real datasets are used; all numbers below are from the data preparation of this project.
+\begin{itemize}
+\item \textbf{FEMNIST} \cite{caldas2018leaf}: 814,277 handwritten characters from 3,597 writers in 62 classes. The natural writer partition is kept; 100 writers with at least 100 samples are drawn with seed 42, giving 24,654 samples.
+\item \textbf{CIFAR-10} \cite{krizhevsky2009learning}: ten clients with a Dirichlet label-skew split \cite{hsu2019measuring}, concentration $\alpha=0.1$ and $\alpha=0.5$.
+\item \textbf{Fashion-MNIST} \cite{xiao2017fashion}: ten clients, Dirichlet $\alpha=0.1$.
+\item \textbf{Fed-Heart-Disease} from FLamby \cite{NEURIPS2022_232eee8e} (UCI Heart Disease \cite{janosi1988heart}): four hospitals with a natural split, small MLP. This dataset requires the user to accept its terms before download and is not yet available in the project.
+\end{itemize}
+Each client's data is split 80/20 into local train and test sets with a fixed seed. Images are scaled to $[-1,1]$. The CIFAR-10 and Fashion-MNIST data are read from Hugging Face mirrors because the original CIFAR-10 host presented an expired certificate when the data was prepared; the sample order therefore follows the mirror.
+
+\subsection{Baselines}
+\emph{FedAvg} (no unlearning) is the reference model before deletion. \emph{Retrain} runs FedAvg from scratch on the retained clients. \emph{FedEraser} follows the calibrated replay idea \cite{liu2021federaser}. \emph{Mimir} unlearning is the unmodified data-free procedure \cite{wu2025mimir}. All four are re-implemented for this project; no third-party code is copied. Retrain and FedEraser operate on a plain FedAvg model and Mimir on a personalized one, so accuracy values are compared as reported, not as like-for-like on a single architecture.
+
+\subsection{Attacks}
+\textbf{FUIA} \cite{zhou2026fuia}: the attacker separates the forgotten client's gradient direction from the parameter difference between the original and unlearned models and reconstructs an image by minimising a cosine-plus-total-variation inversion loss; quality is measured by PSNR and SSIM against the true image. \textbf{MIA} \cite{shokri2017membership}: a threshold and a logistic-regression attack on loss, confidence and entropy, plus a paired variant that sees the posteriors of both models; evaluated on the forgotten client's training samples versus its held-out samples with balanced classes. \textbf{Backdoor/Trojan}: a $4\times4$ white trigger with target label zero is added to a fraction of one client's training data \cite{gu2019badnets}; the client is then forgotten and the share of triggered test images classified as the target is measured on the retained clients. This is a poisoned-client backdoor; the gradient-matched Trojan construction of \cite{zhang2025trojan} is not implemented.
+
+\subsection{Metrics}
+Accuracy on retained clients, on the forgotten client and on all clients; FUIA PSNR and SSIM; MIA accuracy and AUC and the paired-attack advantage (PriAA); backdoor success rate; accounted $\epsilon$ and $\delta$; and wall-clock runtime of each stage.
+
+\subsection{Hyperparameters}
+Table~\ref{tab:hyper} lists the settings of the full experiments (the YAML files in \texttt{configs/}); Appendix~\ref{app:hyper} gives the complete list. The learning rate of $0.005$ is the value reported by the Mimir paper; short CPU runs required a larger rate to leave the single-class plateau, so the rate must be checked on the first GPU run. Full-scale results use 200 rounds and three seeds (42, 123, 456) on GPU; CPU smoke tests verified correctness only.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Main settings of the full-scale experiments.}
+\label{tab:hyper}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+ & FEMNIST & CIFAR-10 & F-MNIST & Heart \\
+\midrule
+Clients & 100 & 10 & 10 & 4 \\
+Rounds & 200 & 200 & 200 & 100 \\
+Local epochs & 5 & 5 & 5 & 5 \\
+Fraction selected & 0.1 & 1.0 & 1.0 & 1.0 \\
+Batch / lr & 32 / 0.005 & 32 / 0.005 & 32 / 0.005 & 32 / 0.005 \\
+Forgotten clients & \multicolumn{4}{c}{0, 1, 2 (one at a time)} \\
+DP budgets $\epsilon$ & \multicolumn{4}{c}{0.1, 1, 10; $\delta=10^{-5}$} \\
+Seeds & \multicolumn{4}{c}{42, 123, 456} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Implementation and Reproducibility}
+All components are implemented in PyTorch on top of an own re-implementation of FedAvg, FedEraser, Mimir and the attacks; Mimir is implemented from the description in the paper \cite{wu2025mimir}, so absolute numbers need not coincide with that paper's. The seed is fixed to 42 for all single-seed runs; experiments are driven by YAML files and a resumable runner that caches trained models and writes one JSON file per method, forgotten client and budget. Tables and figures are generated by an aggregation script from these files and report the mean and standard deviation over seeds. Local development used a CPU-only laptop; full-scale runs are meant for GPU hosts. The distillation uses the Opacus accountant only as a numerical reference \cite{yousefpour2021opacus}; the accountant used is an own implementation.
+
+\section{Results}\label{sec:results}
+\subsection{Preliminary CPU Smoke Test}
+\textit{Preliminary results from a CPU smoke test (five FEMNIST clients, ten rounds, seed 42, learning rate 0.2); full-scale results are pending.} Client~0 is forgotten, the budget is $\epsilon=10$ and $\delta=10^{-5}$. The held-out sets are tiny (73 samples per class for the attack evaluation), so differences of a few percentage points are within noise and none of the following is a significant finding.
+
+\input{tables/smoke_utility.tex}
+
+\textbf{Utility and budget.} Table~\ref{tab:utility} shows that the accountant spends the budget as planned ($\epsilon=9.995$ of $10$ after 120 steps, $\sigma=5.89$). Retained-client accuracy is $0.491$ for the trained Mimir model and for plain Mimir unlearning, and falls to $0.417$ under DP noise. Plain Mimir unlearning leaves the accuracy unchanged to three digits in this run, consistent with a procedure whose loss is already close to zero because the descriptors of a short run have barely diverged; it is effectively a no-op at this scale, which also limits what any comparison against it can show.
+
+\input{tables/smoke_attacks.tex}
+
+\textbf{Attacks.} Table~\ref{tab:attacks} reports FUIA with the parameter difference only and MIA. The reconstruction quality is at the level of noise for both models (PSNR about 7\,dB); the proposed model's PSNR is \emph{not} lower than that of plain Mimir unlearning, so no privacy benefit against FUIA can be claimed from this run. Because plain Mimir unlearning barely changes the model here, the attacker has almost no difference to exploit in the baseline either. All MIA accuracies lie around $0.47$--$0.51$ and the AUCs around $0.5$; the attack is not able to separate members from non-members for any model.
+
+\input{tables/smoke_defense.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\columnwidth]{figures/smoke_defense.png}
+\caption{Preliminary smoke test: share of rounds flagged by the defense for each potential requester in a clean run and in a run where client~0 is poisoned.}
+\label{fig:defense}
+\end{figure}
+
+\textbf{Defense and verification.} In the clean run the request of client~0 is accepted (score $0.30$, all other clients $0.00$). When client~0 trains on 50\% poisoned data for three local epochs, its score is $0.70$ and the request is rejected, while the other clients score $0.1$--$0.2$ (Table~\ref{tab:defense}, Fig.~\ref{fig:defense}). The separation is clear in this single run, but the clean client~0 already scores $0.30$, so the margin to the $0.5$ cut-off is moderate and the rule has not been evaluated over seeds or against an adaptive attacker. For the accepted request the proof verified (all checks passed: chain heads, hash of the proof, model hashes and the Pedersen homomorphic check), and four tamper tests on a separate three-round run (a changed update digest, a changed commitment, a forgotten client inserted in the aggregate and a changed model hash) were each rejected by the verifier.
+
+\input{tables/smoke_runtime.tex}
+
+\textbf{Runtime.} Table~\ref{tab:runtime} shows that proof generation and verification cost well under a second in this setting, compared to tens of seconds for the distillation. The cost of the commitments themselves was not measured separately and grows with the number of logged updates.
+
+\subsection{Full-Scale Results}
+The scripts \texttt{run\_experiment.py}, \texttt{run\_ablation.py} and \texttt{aggregate\_results.py} generate the following artefacts from the experiment outputs; they will replace the placeholders below.
+
+\textbf{Accuracy (Table~I).} \pending
+
+\textbf{Attacks (Table~II).} \pending
+
+\textbf{Ablations (Table~III): no DP, no defense, no verification, DP-only on plain FedAvg.} \pending
+
+\textbf{Runtime (Table~IV).} \pending
+
+\textbf{Figures (privacy--utility versus $\epsilon$, attack bar charts, ablation bar chart).} \pending
+
+\subsection{Expected Trends}
+These expectations come from the mechanism and from the smoke tests, not from measurements. A smaller $\epsilon$ means a larger $\sigma$ and therefore lower retained accuracy; at $\epsilon=0.1$ the noise relative to clipped gradients is expected to be severe for a model with about 1.6 million parameters. In a tiny three-round test, a DP-only variant on plain FedAvg diverged to non-finite weights at $\epsilon=10$ with four clients, which suggests that client-level noise on updates is much more damaging than noise inside the distillation of Mimir; the full ablation will test this. The FUIA signal is expected to weaken only when the noise is large enough to mask the parameter difference, and not necessarily at moderate $\epsilon$. The defense is expected to work best against strongly poisoned clients whose updates differ in norm and direction, and worst against attackers who keep their updates inside the honest range.
+
+\section{Discussion}\label{sec:discussion}
+\textbf{Limitations.} (i) The verification checks log integrity and the retained-only reference aggregation; it does not prove that the model forgot. (ii) The DP guarantee is with respect to the pseudo-sample distillation queries, not a per-record guarantee for the forgotten client's data, and noise degrades utility, especially at small $\epsilon$. (iii) The defense thresholds are defaults that may need tuning per dataset, and an adaptive attacker who matches the honest statistics could pass the screen; adaptive adversaries are not evaluated. (iv) The backdoor experiment is a poisoned-client backdoor, not the gradient-matched Trojan construction. (v) FedMUA-style attacks that craft the request itself are not evaluated. (vi) The study uses CNN and MLP models on small to medium datasets; Fed-ISIC2019 was not downloaded and Fed-Heart-Disease is pending. (vii) The smoke test is small, with a single seed and tiny held-out sets.
+
+\textbf{Broader impact.} The right to erasure creates a duty that is hard to demonstrate. A budget-accounted procedure and an auditable log can support compliance claims, but the verification artefact should not be mistaken for proof of erasure, and a rejected request may conflict with a data subject's legal rights; a deployment needs a human appeal path for rejected requests. Differential privacy protects the released model, not the data held by the clients.
+
+\section{Conclusion}\label{sec:conclusion}
+This paper proposed a data-free personalized federated unlearning pipeline that adds a R\'enyi-accounted differentially private distillation, an anomaly-based screen of unlearning requests and a hash-and-commitment proof of log integrity to Mimir. A CPU smoke test shows that the components work as designed on a five-client FEMNIST run, but it also shows a utility cost under noise and no measurable privacy gain against FUIA and MIA at that scale. The full evaluation on four datasets, three attacks and four ablations is specified and pending. Future work includes extending verification towards evidence of actual forgetting, adaptive allocation of the privacy budget across steps, evaluation against adaptive attackers and against the original Trojan construction, and more datasets.
+
+\appendices
+\section{R\'enyi DP Accounting}\label{app:rdp}
+A mechanism satisfies $(\alpha,\varepsilon)$-R\'enyi DP if the R\'enyi divergence of order $\alpha$ between its output distributions on neighbouring inputs is at most $\varepsilon$ \cite{mironov2017renyi}. For a function of $\ell_2$ sensitivity $C$ released with Gaussian noise of standard deviation $\sigma C$, the divergence is $\alpha/(2\sigma^2)$. For $T$ adaptive compositions the orders add: $\varepsilon_\alpha(T)=T\alpha/(2\sigma^2)$. A mechanism that is $(\alpha,\varepsilon_\alpha)$-R\'enyi DP is $(\epsilon,\delta)$-DP with $\epsilon=\varepsilon_\alpha+\log\frac{\alpha-1}{\alpha}-\frac{\log\delta+\log\alpha}{\alpha-1}$ for any $\alpha>1$; the accountant minimises this over the order grid $\{2,\dots,64,80,96,128,192,256,384,512\}$. For a sampling rate $q<1$ the per-step R\'enyi divergence at integer order $\alpha$ is
+\begin{equation}
+\tfrac1{\alpha-1}\log\sum_{j=0}^{\alpha}\tbinom{\alpha}{j}(1-q)^{\alpha-j}q^{j}e^{(j^2-j)/(2\sigma^2)}
+\end{equation}
+\cite{wang2019subsampled}; the implementation matches Opacus's accountant to a relative difference of about $10^{-13}$ in three test configurations. The noise multiplier is chosen by bisection as the smallest $\sigma$ whose composed $\epsilon$ is at most the target. In the smoke test, $T=120$ and $\epsilon=10$ gave $\sigma=5.89$.
+
+\section{Hyperparameters}\label{app:hyper}
+\begin{table}[h]
+\centering\footnotesize
+\caption{Unlearning, defense and verification settings used by the code.}
+\begin{tabular}{ll}
+\toprule
+Setting & Value \\
+\midrule
+Unlearning rounds / student steps & 20 / 5 \\
+Pseudo-sample batch size & 64 \\
+$\beta,\gamma,\tau$ & 5, 2, 2 \\
+Student optimiser & SGD, lr 0.005, momentum 0.9 \\
+Generator optimiser & Adam, lr $10^{-3}$, $\beta_1=0.5$ \\
+Latent dimension & 100 \\
+Per-sample clip $C$ / generator clip & 1.0 / 1.0 \\
+$\delta$ & $10^{-5}$ \\
+Defense $k$, $\kappa$, reject share, min.\ part. & 3, 0.1, 0.5, 3 \\
+Sanitization subspace rank & 4 \\
+Pedersen group, $k$, scale & 1536-bit, 8, $2^{16}$ \\
+Smoke: clients, rounds, epochs, lr & 5, 10, 1, 0.2 \\
+Poisoned run: rate, local epochs & 0.5, 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+The full-scale configuration of each dataset is listed in the YAML files of the repository. Not included in the smoke test: the attacks on the full datasets, the ablations, and Fed-Heart-Disease.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

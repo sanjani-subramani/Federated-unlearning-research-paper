@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Preliminary CPU smoke test (FEMNIST, 5 clients, 10 rounds, seed 42): accuracy on the retained clients and privacy budget.}
+\label{tab:utility}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & Retained acc. & $\epsilon$ spent & $\sigma$ & Steps \\
+\midrule
+Mimir, before unlearning & 0.491 & -- & -- & -- \\
+Mimir unlearning (no DP) & 0.491 & -- & -- & -- \\
+Proposed ($\epsilon$=10, $\delta$=1e-05) & 0.417 & 9.995 & 5.89 & 120 \\
+\bottomrule
+\end{tabular}
+\end{table}

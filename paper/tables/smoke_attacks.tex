@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Preliminary smoke-test attacks. FUIA (PSNR/SSIM) uses the parameter difference only (one image, 300 steps). MIA is a loss/confidence/entropy classifier on client~0 training vs held-out samples (73 per class).}
+\label{tab:attacks}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & PSNR (dB) & SSIM & MIA acc. & MIA AUC \\
+\midrule
+Mimir (no DP) & 7.05 & -0.007 & 0.493 & 0.545 \\
+Proposed & 7.63 & 0.048 & 0.466 & 0.523 \\
+Mimir, before unlearning & -- & -- & 0.493 & 0.543 \\
+\bottomrule
+\end{tabular}
+\end{table}
