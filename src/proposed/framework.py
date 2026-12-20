@@ -37,7 +37,7 @@ def run_proposed(config, forget_client_ids, epsilon=10.0, delta=1e-5, trained=No
         t0 = time.time()
         dp = {k: res[k] for k in ("epsilon_spent", "epsilon_target", "delta", "noise_multiplier", "steps_taken", "budget_exhausted")}
         out["proof"] = generate_proof(trained["model"], res["model"], update_log.rounds, ids, scheme=scheme,
-                                      updates_getter=update_log.get_updates if scheme else None, dp=dp)
+                                      updates_getter=update_log.get_updates if (scheme and update_log.store_full) else None, dp=dp)
         tm["proof_gen"] = time.time() - t0; t0 = time.time()
         ok, rep = verify_proof(out["proof"], update_log.rounds, scheme=scheme, model_after=res["model"], model_before=trained["model"])
         tm["proof_verify"] = time.time() - t0

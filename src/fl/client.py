@@ -23,7 +23,7 @@ class Client:
         self.num_samples = len(self.train_ds)
 
     def train_loader(self, batch_size, seed):
-        g = torch.Generator().manual_seed(seed)
+        g = torch.Generator(device=torch.get_default_device()).manual_seed(seed)
         return DataLoader(self.train_ds, batch_size=batch_size, shuffle=True, generator=g)
 
     def local_train(self, global_model, epochs, lr, batch_size, seed=42):

@@ -16,7 +16,7 @@ WHAT THIS PROVES: integrity of the logged training history and that the retained
 formed from exactly the committed retained updates. WHAT IT DOES NOT PROVE: that the unlearned model
 statistically forgot anything, nor that the server ran dp_unlearn honestly (that needs proofs of the
 distillation computation, which is future work). Paillier encryption of PVFUnlearn is not implemented.
-The blinding factors are held by a simulated client-side store; a real deployment keeps them at the clients.
+Blinding factors are derived from a master key that stands for the clients' private randomness (a real deployment keeps them at the clients). The log keeps the k quantised projection values x_q per update (small integers); an audit may recompute them from the raw updates.
 """
 import hashlib, hmac, json, secrets
 import torch
@@ -52,7 +52,6 @@ class PedersenScheme:
         self.k, self.scale, self.proj_seed = k, scale, proj_seed
         self.master_key = master_key or secrets.token_bytes(32)  # stands for the clients' private randomness
         self._proj = None
-        self.blind = {}                                         # (round, client) -> list of r (client-side secret)
 
     def _projection(self, d):
         if self._proj is None or self._proj.shape[1] != d:
@@ -76,12 +75,11 @@ class PedersenScheme:
 
     def commit_update(self, vec, client, t):
         xs = self.quantise(vec); rs = [self._r(t, client, j) for j in range(self.k)]
-        self.blind[(t, client)] = rs
-        return {"x_q": None, "com": [hex(self.com(x, r)) for x, r in zip(xs, rs)]}  # x_q is NOT stored in the log
+        return {"x_q": xs, "com": [hex(self.com(x, r)) for x, r in zip(xs, rs)]}   # x_q: k small integers per update
 
     def client_open_aggregate(self, t, clients, weights):
         """What the clients (not the server) reveal: sum of w_i * r_i over the given clients."""
-        return [sum(weights[c] * self.blind[(t, c)][j] for c in clients) for j in range(self.k)]
+        return [sum(weights[c] * self._r(t, c, j) for c in clients) for j in range(self.k)]
 
 
 # ---------------- hash chain --------------------------------------------------------------------------------
@@ -117,8 +115,8 @@ def generate_proof(model_before, model_after, round_hashes, forget_id, scheme=No
         for rec in round_hashes:
             t = rec["round"]; ret = [c for c in rec["selected"] if c not in ids]
             if not ret: per_round.append(None); continue
-            upd = updates_getter(t)
-            xq = {c: scheme.quantise(flat(upd[c])) for c in ret}
+            xq = {c: rec["commit"][c]["x_q"] for c in ret} if updates_getter is None else \
+                 {c: scheme.quantise(flat(updates_getter(t)[c])) for c in ret}
             X = [sum(rec["weights"][c] * xq[c][j] for c in ret) for j in range(scheme.k)]
             R = scheme.client_open_aggregate(t, ret, rec["weights"])
             per_round.append({"retained": ret, "X": X, "R": R})
