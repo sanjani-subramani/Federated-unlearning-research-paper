@@ -72,6 +72,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
     cfg = config or DPUnlearnConfig()
     t0 = time.time(); torch.manual_seed(cfg.seed); rng = np.random.RandomState(cfg.seed)
     teacher = trained["model"]; teacher.eval()
+    _flags = [p.requires_grad for p in teacher.parameters()]
     for p in teacher.parameters(): p.requires_grad_(False)
     forget = [c for c in trained["clients"] if c.id in set(forget_client_ids)]
     retained = [c for c in trained["clients"] if c.id not in set(forget_client_ids)]
@@ -127,6 +128,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
             p.grad = p.grad * sc + (sigma * cfg.clip_norm_gen * torch.randn_like(p.grad) if cfg.add_noise else 0.0)
         opt_g.step(); acct.step(sigma, 1.0); taken += 1
         log.append({"round": u, "L_F": float(l_f), "L_K": float(l_k)})
+    for p, fl in zip(teacher.parameters(), _flags): p.requires_grad_(fl)      # do not leave the caller's model frozen
     eps_spent, order = acct.get_epsilon(delta)
     student.eval()
     return {"model": student, "clients": retained, "forgotten": forget, "log": log, "runtime_s": time.time() - t0,
