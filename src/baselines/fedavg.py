@@ -4,7 +4,7 @@ from ..fl import Server
 from .common import build_world, init_model, ckpt_path
 
 
-def run_fedavg(config, exclude_client_ids=(), world=None, name="fedavg", save=True):
+def run_fedavg(config, exclude_client_ids=(), world=None, name="fedavg", save=True, update_log=None):
     """Train a global model with FedAvg. Stores per-round metrics and every selected client's update."""
     clients, gtest, info = world or build_world(config, exclude_client_ids)
     clients = [c for c in clients if c.id not in set(exclude_client_ids)]
@@ -16,6 +16,8 @@ def run_fedavg(config, exclude_client_ids=(), world=None, name="fedavg", save=Tr
         m = srv.train_one_round(t)
         m["per_client_acc"] = srv.per_client_acc()
         history.append(m)
+        if update_log is not None:
+            update_log.add_round(t, srv.last_updates, {c.id: c.num_samples for c in clients}, srv.model)
         updates.append({"selected": m["selected"], "updates": {k: v for k, v in srv.last_updates.items()},
                         "weights": {c.id: c.num_samples for c in clients}})
         print(f"[{name}] round {t+1}/{config.num_rounds} loss={m['train_loss']:.4f} global_acc={m['global_acc']:.4f}")

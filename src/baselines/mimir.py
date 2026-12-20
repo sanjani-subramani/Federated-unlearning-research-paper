@@ -70,7 +70,7 @@ class MimirServer(Server):
         return {c.id: c.local_eval(self.model)[0] for c in self.clients}
 
 
-def run_mimir(config, exclude_client_ids=(), world=None, lam1=0.1, lam2=0.1, name="mimir", save=True):
+def run_mimir(config, exclude_client_ids=(), world=None, lam1=0.1, lam2=0.1, name="mimir", save=True, update_log=None):
     base_clients, gtest, info = world or build_world(config, exclude_client_ids)
     model = PromptedModel(init_model(config, info))
     clients = []
@@ -83,8 +83,10 @@ def run_mimir(config, exclude_client_ids=(), world=None, lam1=0.1, lam2=0.1, nam
     history = []
     for t in range(config.num_rounds):
         m = srv.train_one_round(t); m["per_client_acc"] = srv.per_client_acc(); history.append(m)
+        if update_log is not None:
+            update_log.add_round(t, srv.last_updates, {c.id: c.num_samples for c in clients}, srv.model)
         print(f"[{name}] round {t+1}/{config.num_rounds} loss={m['train_loss']:.4f} pooled_personalized_acc={m['global_acc']:.4f}")
     if save:
         torch.save({"model": model.state_dict(), "descriptors": {c.id: c.descriptor for c in clients},
                     "history": history, "config": config.as_dict()}, ckpt_path(config, name))
-    return {"model": model, "clients": clients, "history": history, "info": info, "config": config.as_dict(), "global_test": gtest}
+    return {"model": model, "clients": clients, "history": history, "update_log": update_log, "info": info, "config": config.as_dict(), "global_test": gtest}
