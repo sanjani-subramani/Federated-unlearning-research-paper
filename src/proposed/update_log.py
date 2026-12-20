@@ -45,7 +45,7 @@ class UpdateLog:
             rec["digest"][c] = tensor_digest(stack[i])
         rec["param_hash"] = state_hash(global_model.state_dict())
         if self.scheme is not None:
-            rec["commit"] = {c: self.scheme.commit_update(vecs[c]) for c in ids}
+            rec["commit"] = {c: self.scheme.commit_update(vecs[c], c, t) for c in ids}
         self.rounds.append(rec)
         if self.store_full:
             if self.path:
