@@ -217,7 +217,7 @@ Each client's data is split 80/20 into local train and test sets with a fixed se
 Accuracy on retained clients, on the forgotten client and on all clients; FUIA PSNR and SSIM; MIA accuracy and AUC and the paired-attack advantage (PriAA); backdoor success rate; accounted $\epsilon$ and $\delta$; and wall-clock runtime of each stage.
 
 \subsection{Hyperparameters}
-Table~\ref{tab:hyper} lists the settings of the full experiments (the YAML files in \texttt{configs/}); Appendix~\ref{app:hyper} (Table~\ref{tab:hyperapp}) gives the unlearning, defense and verification settings. The learning rate of $0.005$ is the value reported by the Mimir paper; short CPU runs required a larger rate to leave the single-class plateau, so the rate must be checked on the first GPU run. Full-scale results use 200 rounds and three seeds (42, 123, 456) on GPU; CPU smoke tests verified correctness only.
+Table~\ref{tab:hyper} lists the settings of the full experiments (dataset-specific details are in Appendix~\ref{app:details}) (the YAML files in \texttt{configs/}); Appendix~\ref{app:hyper} (Table~\ref{tab:hyperapp}) gives the unlearning, defense and verification settings. The learning rate of $0.005$ is the value reported by the Mimir paper; short CPU runs required a larger rate to leave the single-class plateau, so the rate must be checked on the first GPU run. Full-scale results use 200 rounds and three seeds (42, 123, 456) on GPU; CPU smoke tests verified correctness only.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -328,6 +328,27 @@ Poisoned run: rate, local epochs & 0.5, 3 \\
 \end{tabular}
 \end{table}
 The full-scale configuration of each dataset is listed in the YAML files of the repository. Not included in the smoke test: the attacks on the full datasets, the ablations, and Fed-Heart-Disease.
+
+
+\section{Additional Experimental Details}\label{app:details}
+\begin{table}[h]
+\centering\footnotesize
+\caption{Dataset-specific settings of the configuration files.}
+\label{tab:configs}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Config & Dataset & Model & Clients & Dirichlet $\alpha$ \\
+\midrule
+femnist & FEMNIST & CNN & 100 & natural \\
+cifar10\_alpha01 & CIFAR-10 & CNN & 10 & 0.1 \\
+cifar10\_alpha05 & CIFAR-10 & CNN & 10 & 0.5 \\
+fmnist\_alpha01 & F-MNIST & CNN & 10 & 0.1 \\
+heart & Fed-Heart-Disease & MLP & 4 & natural \\
+\bottomrule
+\end{tabular}
+\end{table}
+The CNN has two $5\times5$ convolutions (32 and 64 channels) with max pooling, a 512-unit fully connected layer as feature extractor and a linear head; the heart MLP has hidden sizes 64 and 32. The personalization module uses a 512-dimensional descriptor and a prompt generator with 16 key and 16 value tokens. Ablations use $\epsilon=1$ by default and cover: no DP (plain Mimir unlearning with the defense and proof), no defense, no verification (the runtime saved is the proof generation and verification time), and a DP-only variant on plain FedAvg (clipped and noised calibrated replay, accounted with the same accountant). Experiments are resumable: trained models and the commitment log are cached, and every finished job is skipped on re-run. FedEraser needs all stored client updates of the FedAvg run, which is about 13\,GB for the FEMNIST configuration.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
