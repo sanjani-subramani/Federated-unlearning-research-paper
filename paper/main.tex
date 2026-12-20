@@ -20,7 +20,7 @@
 \maketitle
 
 \begin{abstract}
-Federated unlearning removes the influence of a client from a trained federated model so that data-protection rules such as the right to be forgotten can be honoured without retraining from scratch. Recent work shows that the unlearning step itself is a new attack surface: a curious server can reconstruct forgotten samples from the parameter change, a malicious client can poison the model and then trigger the damage with an unlearning request, and nobody can check that the server did what it claims. Existing defenses address these problems one at a time and, to the best of the author's knowledge, none of them targets data-free unlearning for personalized models. This paper presents a framework built on the data-free personalized unlearner Mimir that combines three layers. First, the distillation used for unlearning is made differentially private through per-sample gradient clipping and Gaussian noise, with a R\'enyi-DP accountant that stops the procedure when the budget is spent. Second, an anomaly detector screens every unlearning request using the requester's norm and direction statistics from training, and rejects suspicious requests. Third, a hash-chained training log and Pedersen commitments give an auditor a proof that the retained-only reference aggregation was formed from the logged updates; this proves log integrity, not actual forgetting. A CPU smoke test on five FEMNIST clients is reported: the budget accounting, the proof and the rejection of a poisoned requester work as designed, while utility drops under noise and no privacy gain against the evaluated attacks can yet be claimed. The full-scale evaluation on four datasets and three attacks is specified but still pending.
+Federated unlearning removes a client's influence from a trained federated model so that data-protection rules such as the right to be forgotten can be honoured without retraining. Recent work shows that unlearning is itself an attack surface: a curious server can reconstruct forgotten samples from the parameter change, a malicious client can poison the model and trigger the damage with an unlearning request, and nobody can check what the server did. Existing defenses treat these problems separately and, to the best of the author's knowledge, none targets data-free unlearning for personalized models. This paper presents a framework on top of the data-free personalized unlearner Mimir with three layers. First, the unlearning distillation is made differentially private through per-sample gradient clipping and Gaussian noise, with a R\'enyi-DP accountant that halts the procedure when the budget is spent. Second, an anomaly detector screens each unlearning request using the requester's update norms and directions from training. Third, a hash-chained log and Pedersen commitments let an auditor check log integrity and the retained-only reference aggregation; they do not prove actual forgetting. A CPU smoke test on five FEMNIST clients shows that budget accounting, proof verification and rejection of a poisoned requester work as designed, while utility drops under noise and no privacy gain against the evaluated attacks is yet shown. The full-scale evaluation is specified and still pending.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -47,7 +47,7 @@ Making unlearning efficient is only half of the problem. Three open challenges a
 \item An integrated pipeline and an open implementation, a CPU smoke test of all components, and a fully specified evaluation protocol on four real datasets against three attacks (Sections~\ref{sec:setup} and~\ref{sec:results}). Full-scale GPU results are still pending and are marked as such throughout.
 \end{itemize}
 
-The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} states the system and threat model, Section~\ref{sec:method} presents the method, Sections~\ref{sec:setup} and~\ref{sec:results} describe and report the evaluation, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.
+The rest of the paper is organised as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:problem} states the system and threat model, Section~\ref{sec:method} presents the method and its analysis (Section~\ref{sec:analysis}), Sections~\ref{sec:setup} and~\ref{sec:results} describe and report the evaluation, and Sections~\ref{sec:discussion} and~\ref{sec:conclusion} discuss limitations and conclude.
 
 \section{Related Work}\label{sec:related}
 \subsection{Federated Unlearning}
@@ -119,7 +119,7 @@ Three adversaries are considered, each matching an open challenge of the introdu
 \end{equation}
 where $\mathcal{L}_F$ is one minus the cosine similarity of the student and $T_F$ features, $\mathcal{L}_K=\tau^2\mathrm{KL}(T_R\,\|\,S)$ on temperature-softened outputs, and $\mathcal{L}_{att}$ is an attention-map distance on convolutional activations. The generator maximises $\mathcal{L}_F+\beta\mathcal{L}_K$. Here $\beta=5$, $\gamma=2$ and $\tau=2$.
 
-\textbf{Private distillation.} Each distillation step touches the teacher models on a batch of pseudo-samples, so DP-SGD style protection is applied to every gradient used to update the student. For a mini-batch of $B$ pseudo-samples with per-sample gradients $g_i$,
+\textbf{Private distillation.} Each distillation step touches the teacher models on a batch of pseudo-samples, so differential privacy \cite{dwork2006calibrating,dwork2014algorithmic} in the DP-SGD style is applied to every gradient used to update the student. For a mini-batch of $B$ pseudo-samples with per-sample gradients $g_i$,
 \begin{equation}
 \tilde g_i=g_i\cdot\min\!\Big(1,\frac{C}{\|g_i\|_2}\Big),\quad
 \hat g=\frac1B\Big(\sum_{i=1}^B\tilde g_i+\mathcal{N}(0,\sigma^2C^2\mathbf{I})\Big),
@@ -217,7 +217,7 @@ Each client's data is split 80/20 into local train and test sets with a fixed se
 Accuracy on retained clients, on the forgotten client and on all clients; FUIA PSNR and SSIM; MIA accuracy and AUC and the paired-attack advantage (PriAA); backdoor success rate; accounted $\epsilon$ and $\delta$; and wall-clock runtime of each stage.
 
 \subsection{Hyperparameters}
-Table~\ref{tab:hyper} lists the settings of the full experiments (the YAML files in \texttt{configs/}); Appendix~\ref{app:hyper} gives the complete list. The learning rate of $0.005$ is the value reported by the Mimir paper; short CPU runs required a larger rate to leave the single-class plateau, so the rate must be checked on the first GPU run. Full-scale results use 200 rounds and three seeds (42, 123, 456) on GPU; CPU smoke tests verified correctness only.
+Table~\ref{tab:hyper} lists the settings of the full experiments (the YAML files in \texttt{configs/}); Appendix~\ref{app:hyper} (Table~\ref{tab:hyperapp}) gives the unlearning, defense and verification settings. The learning rate of $0.005$ is the value reported by the Mimir paper; short CPU runs required a larger rate to leave the single-class plateau, so the rate must be checked on the first GPU run. Full-scale results use 200 rounds and three seeds (42, 123, 456) on GPU; CPU smoke tests verified correctness only.
 
 \begin{table}[t]
 \centering\footnotesize
@@ -306,7 +306,7 @@ A mechanism satisfies $(\alpha,\varepsilon)$-R\'enyi DP if the R\'enyi divergenc
 \section{Hyperparameters}\label{app:hyper}
 \begin{table}[h]
 \centering\footnotesize
-\caption{Unlearning, defense and verification settings used by the code.}
+\caption{Unlearning, defense and verification settings used by the code.}\label{tab:hyperapp}
 \begin{tabular}{ll}
 \toprule
 Setting & Value \\
