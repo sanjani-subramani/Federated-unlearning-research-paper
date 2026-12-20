@@ -1,0 +1,14 @@
+# FEMNIST: natural writer partition (100 writers). lr 0.005 is the value reported in the Mimir paper;
+# our 5-10 round smoke tests needed lr 0.2 to leave the one-class plateau, so check --lr on the first Colab run.
+dataset: femnist
+model: cnn
+num_clients: 100
+num_rounds: 200
+local_epochs: 5
+lr: 0.005
+batch_size: 32
+frac_selected: 0.1
+seeds: [42, 123, 456]
+forget_clients: [0, 1, 2]
+dp_epsilons: [0.1, 1.0, 10.0]
+attacks: [fuia, mia, trojan]

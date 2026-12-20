@@ -1,0 +1,14 @@
+# Fed-Heart-Disease (FLamby): 4 hospitals, MLP. Skipped with a warning if the data was not downloaded
+# (the download needs the user to accept the FLamby/UCI terms, see docs/MANUAL_STEPS.md).
+dataset: fed_heart_disease
+model: mlp
+num_clients: 4
+num_rounds: 100
+local_epochs: 5
+lr: 0.005
+batch_size: 32
+frac_selected: 1.0
+seeds: [42, 123, 456]
+forget_clients: [0, 1, 2]
+dp_epsilons: [0.1, 1.0, 10.0]
+attacks: [fuia, mia, trojan]   # the runner skips FUIA on tabular data (it reconstructs images)

@@ -1,0 +1,14 @@
+# Fashion-MNIST, Dirichlet label skew alpha=0.1 over 10 clients
+dataset: fmnist
+alpha: 0.1
+model: cnn
+num_clients: 10
+num_rounds: 200
+local_epochs: 5
+lr: 0.005
+batch_size: 32
+frac_selected: 1.0
+seeds: [42, 123, 456]
+forget_clients: [0, 1, 2]
+dp_epsilons: [0.1, 1.0, 10.0]
+attacks: [fuia, mia, trojan]
