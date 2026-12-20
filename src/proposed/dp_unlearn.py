@@ -127,7 +127,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
         for p in gp:
             p.grad = p.grad * sc + (sigma * cfg.clip_norm_gen * torch.randn_like(p.grad) if cfg.add_noise else 0.0)
         opt_g.step(); acct.step(sigma, 1.0); taken += 1
-        log.append({"round": u, "L_F": float(l_f), "L_K": float(l_k)})
+        log.append({"round": u, "L_F": float(l_f.detach()), "L_K": float(l_k.detach())})
     for p, fl in zip(teacher.parameters(), _flags): p.requires_grad_(fl)      # do not leave the caller's model frozen
     eps_spent, order = acct.get_epsilon(delta)
     student.eval()
