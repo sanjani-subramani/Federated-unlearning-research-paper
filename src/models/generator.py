@@ -21,5 +21,6 @@ class Generator(nn.Module):
         self.width = width
 
     def forward(self, z):
+        z = z.to(self.fc.weight.device)
         h = self.fc(z).view(z.size(0), self.width * 2, self.init, self.init)
         return self.net(h)

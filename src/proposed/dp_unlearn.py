@@ -22,6 +22,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.func import functional_call, vmap, grad
 from ..models import Generator, refine_features
+from ..device import device_of
 from .rdp_accountant import RDPAccountant, calibrate_noise_multiplier
 
 
@@ -77,14 +78,15 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
     forget = [c for c in trained["clients"] if c.id in set(forget_client_ids)]
     retained = [c for c in trained["clients"] if c.id not in set(forget_client_ids)]
     assert forget and retained
-    d_f = forget[0].descriptor
+    dev = device_of(teacher)
+    d_f = forget[0].descriptor.to(dev)
     student = copy.deepcopy(teacher)
     for p in student.parameters(): p.requires_grad_(False)
     bb = student.backbone
     for p in bb.parameters(): p.requires_grad_(True)
     fwd = _StudentFwd(bb)
     ch, size = bb.in_channels, bb.image_size
-    gen = Generator(ch, size, cfg.z_dim)
+    gen = Generator(ch, size, cfg.z_dim).to(dev)
     opt_s = torch.optim.SGD(bb.parameters(), lr=cfg.lr_student, momentum=0.9)
     opt_g = torch.optim.Adam(gen.parameters(), lr=cfg.lr_gen, betas=(0.5, 0.999))
     steps_student, steps_gen = cfg.unlearn_rounds * cfg.kd_rounds, cfg.unlearn_rounds
@@ -96,9 +98,9 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
         gen.train()
         for _ in range(cfg.kd_rounds):
             if acct.exhausted(epsilon, delta, sigma): exhausted = True; break
-            d_r = retained[rng.randint(len(retained))].descriptor
+            d_r = retained[rng.randint(len(retained))].descriptor.to(dev)
             prompt = student.prompt_gen(d_r).detach()
-            x = gen(torch.randn(cfg.batch, cfg.z_dim)).detach()
+            x = gen(torch.randn(cfg.batch, cfg.z_dim).to(dev)).detach()
             with torch.no_grad():
                 _, f_tf, _ = teacher(x, d_f, return_acts=True)
                 lg_tr, _, acts_tr = teacher(x, d_r, return_acts=True)
@@ -113,8 +115,8 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
             opt_s.step(); acct.step(sigma, 1.0); taken += 1
         if exhausted or acct.exhausted(epsilon, delta, sigma): exhausted = True; break
         # generator step (maximise L_F + beta L_K through the frozen-in-this-step student)
-        d_r = retained[rng.randint(len(retained))].descriptor
-        x = gen(torch.randn(cfg.batch, cfg.z_dim))
+        d_r = retained[rng.randint(len(retained))].descriptor.to(dev)
+        x = gen(torch.randn(cfg.batch, cfg.z_dim).to(dev))
         lg_s, f_s, _ = student(x, d_r, return_acts=True)
         with torch.no_grad():
             _, f_tf, _ = teacher(x, d_f, return_acts=True); lg_tr, _, _ = teacher(x, d_r, return_acts=True)

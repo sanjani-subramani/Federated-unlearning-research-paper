@@ -7,6 +7,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from ..models import Generator
+from ..device import device_of
 
 
 def _att_map(a):
@@ -37,7 +38,8 @@ def run_mimir_unlearn(trained, forget_client_ids, unlearn_rounds=20, kd_rounds=5
     for p in student.parameters(): p.requires_grad_(False)
     for p in student.backbone.parameters(): p.requires_grad_(True)   # only theta and phi are trained
     ch, size = trained["model"].backbone.in_channels, trained["model"].backbone.image_size
-    gen = Generator(ch, size, z_dim)
+    dev = device_of(teacher)
+    gen = Generator(ch, size, z_dim).to(dev)
     opt_s = torch.optim.SGD(student.backbone.parameters(), lr=lr_student, momentum=0.9)
     opt_g = torch.optim.Adam(gen.parameters(), lr=lr_gen, betas=(0.5, 0.999))
     log = []
@@ -55,11 +57,11 @@ def run_mimir_unlearn(trained, forget_client_ids, unlearn_rounds=20, kd_rounds=5
         gen.train(); student.train()
         for _ in range(kd_rounds):                                              # student steps on fixed pseudo-samples
             d_r = retained[rng.randint(len(retained))].descriptor
-            x = gen(torch.randn(batch, z_dim)).detach()
+            x = gen(torch.randn(batch, z_dim).to(dev)).detach()
             l_f, l_k, l_a = losses(x, d_r)
             opt_s.zero_grad(); (l_f + beta * l_k + gamma * l_a).backward(); opt_s.step()
         d_r = retained[rng.randint(len(retained))].descriptor                   # generator step: maximise L_F + beta L_K
-        x = gen(torch.randn(batch, z_dim))
+        x = gen(torch.randn(batch, z_dim).to(dev))
         l_f, l_k, _ = losses(x, d_r)
         opt_g.zero_grad(); (-(l_f + beta * l_k)).backward(); opt_g.step()
         log.append({"round": u, "L_F": l_f.item(), "L_K": l_k.item(), "L_att": l_a.item()})

@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn.functional as F
 from .metrics import mse, psnr, ssim
+from ..device import device_of
 
 
 @dataclass
@@ -61,6 +62,7 @@ def run_fuia(model_before, model_after, target_shape, config=None, labels=None, 
     cfg = config or FUIAConfig()
     torch.manual_seed(cfg.seed)
     model = model_before; model.eval()
+    dev = device_of(model)
     names = [n for n, p in model.named_parameters()]
     params = [dict(model.named_parameters())[n] for n in names]
     # ---- build the attacker's target direction(s)
@@ -74,9 +76,10 @@ def run_fuia(model_before, model_after, target_shape, config=None, labels=None, 
             targets = [(1 - cfg.gamma, clean), (cfg.gamma, diff)]
         else:
             targets = [(1.0, diff)]
-    labels = torch.as_tensor(labels).long()
+    targets = [(w, t.to(dev)) for w, t in targets]          # logged updates live on the CPU
+    labels = torch.as_tensor(labels).long().to(dev)
     n = len(labels)
-    x = torch.rand(n, *target_shape, requires_grad=True)
+    x = torch.rand(n, *target_shape).to(dev).requires_grad_(True)     # drawn on CPU: same start on any device
     opt = torch.optim.Adam([x], lr=cfg.lr)
     lo, hi = cfg.input_range
     hist = []
@@ -93,7 +96,7 @@ def run_fuia(model_before, model_after, target_shape, config=None, labels=None, 
             x.clamp_(0, 1)
         if step % max(1, cfg.steps // 10) == 0 or step == cfg.steps - 1:
             hist.append({"step": step, "objective": obj.item(), "cos": [c.item() for c in cos]})
-    rec = x.detach().clone()
+    rec = x.detach().cpu().clone()
     out = {"reconstructed": rec, "history": hist, "final_cos": hist[-1]["cos"]}
     if originals is not None:
         out["metrics"] = evaluate_fuia(rec, originals)

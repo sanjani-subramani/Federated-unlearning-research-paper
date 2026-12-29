@@ -10,6 +10,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 from ..fl import Client, Server, compute_model_diff, evaluate
 from ..models import get_model, PromptedModel, new_descriptor
+from ..device import to_device, device_of
 from .common import build_world, init_model, ckpt_path, pooled_acc
 
 
@@ -25,7 +26,7 @@ class MimirClient(Client):
 
     def local_train(self, global_model, epochs, lr, batch_size, seed=42):
         model = copy.deepcopy(global_model); ce = nn.CrossEntropyLoss()
-        d = self.descriptor.clone().requires_grad_(True)
+        d = self.descriptor.to(device_of(model)).clone().requires_grad_(True)
         gp = list(model.prompt_gen.parameters())
         # phase 1: backbone + descriptor trained, prompt generator and P_base frozen
         for p in gp: p.requires_grad_(False)
@@ -33,6 +34,7 @@ class MimirClient(Client):
         model.train(); tot = cnt = 0
         for ep in range(epochs):
             for x, y in self.train_loader(batch_size, seed + ep):
+                x, y = to_device(model, x, y)
                 opt.zero_grad(); loss = ce(model(x, d), y); loss.backward(); opt.step()
                 tot += loss.item() * len(y); cnt += len(y)
         # phase 2: one extra pass updating the prompt generator and P_base (CE + L2 penalties)
@@ -41,12 +43,13 @@ class MimirClient(Client):
         d = d.detach()
         opt2 = torch.optim.SGD(gp, lr=lr)
         for x, y in self.train_loader(batch_size, seed + 777):
+            x, y = to_device(model, x, y)
             opt2.zero_grad()
             reg = self.lam1 * sum((p ** 2).sum() for n_, p in model.prompt_gen.named_parameters() if n_ != "p_base") \
                 + self.lam2 * (model.prompt_gen.p_base ** 2).sum()
             (ce(model(x, d), y) + reg).backward(); opt2.step()
         for p in model.backbone.parameters(): p.requires_grad_(True)
-        self.descriptor = d.clone()
+        self.descriptor = d.detach().cpu().clone()     # private descriptors are stored on the CPU
         return compute_model_diff(global_model, model), tot / max(cnt, 1), self.num_samples
 
     def local_eval(self, model):
@@ -63,6 +66,7 @@ class MimirServer(Server):
         with torch.no_grad():
             for cl in self.clients:
                 for x, y in cl.test_loader:
+                    x, y = to_device(self.model, x, y)
                     c += (self.model(x, cl.descriptor).argmax(1) == y).sum().item(); n += len(y)
         return c / max(n, 1)
 

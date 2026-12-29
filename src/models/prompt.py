@@ -22,6 +22,7 @@ class PromptGenerator(nn.Module):
         self.w_proj = nn.Parameter(torch.randn(l_v, 1) / math.sqrt(l_v))
 
     def forward(self, descriptor: torch.Tensor) -> torch.Tensor:
+        descriptor = descriptor.to(self.p_base.device)
         q = descriptor.unsqueeze(1) @ self.w_q          # (l, l_k)
         k = self.p_base.unsqueeze(1) @ self.w_k         # (l, l_k)
         v = self.p_base.unsqueeze(1) @ self.w_v         # (l, l_v)
@@ -47,7 +48,7 @@ class PromptedModel(nn.Module):
     def __init__(self, backbone: nn.Module, l_k: int = 16, l_v: int = 16):
         super().__init__()
         self.backbone = backbone
-        self.prompt_gen = PromptGenerator(backbone.feat_dim, l_k, l_v)
+        self.prompt_gen = PromptGenerator(backbone.feat_dim, l_k, l_v).to(next(backbone.parameters()).device)
 
     def features(self, x, descriptor, return_acts: bool = False):
         out = self.backbone.features(x, return_acts=return_acts)

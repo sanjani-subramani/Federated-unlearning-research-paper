@@ -3,6 +3,7 @@ import numpy as np
 import torch
 from ..fl import Client, load_federated_data, seed_everything
 from ..models import get_model
+from ..device import get_device
 
 
 def build_world(cfg, exclude=()):
@@ -17,7 +18,7 @@ def build_world(cfg, exclude=()):
 
 def init_model(cfg, info):
     seed_everything(cfg.seed)
-    return get_model(cfg.dataset, info["num_classes"])
+    return get_model(cfg.dataset, info["num_classes"]).to(get_device())   # initialised on CPU (same weights), then moved
 
 
 def client_correct(forward, client):
@@ -25,7 +26,8 @@ def client_correct(forward, client):
     c = n = 0
     with torch.no_grad():
         for x, y in client.test_loader:
-            c += (forward(x).argmax(1) == y).sum().item(); n += len(y)
+            out = forward(x)
+            c += (out.argmax(1) == y.to(out.device)).sum().item(); n += len(y)
     return c, n
 
 

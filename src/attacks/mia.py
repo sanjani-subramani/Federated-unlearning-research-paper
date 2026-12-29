@@ -16,6 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
+from ..device import to_device
 from .metrics import auc_score, attack_accuracy, precision_recall
 
 
@@ -30,12 +31,13 @@ class MIAConfig:
 def sample_features(model, loader, forward=None):
     model.eval(); L, C, E, P = [], [], [], []
     for x, y in loader:
+        x, y = to_device(model, x, y)
         out = forward(x) if forward else model(x)
         p = F.softmax(out, 1)
         L.append(F.cross_entropy(out, y, reduction="none")); C.append(p.max(1).values)
         E.append(-(p * torch.log(p + 1e-12)).sum(1)); P.append(p.topk(3, dim=1).values)
-    return {"loss": torch.cat(L).numpy(), "conf": torch.cat(C).numpy(), "entropy": torch.cat(E).numpy(),
-            "top3": torch.cat(P).numpy()}
+    return {"loss": torch.cat(L).cpu().numpy(), "conf": torch.cat(C).cpu().numpy(), "entropy": torch.cat(E).cpu().numpy(),
+            "top3": torch.cat(P).cpu().numpy()}
 
 
 def _balance_idx(n_m, n_n, seed):

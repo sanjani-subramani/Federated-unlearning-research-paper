@@ -11,6 +11,7 @@ from ..baselines import run_fedavg, run_retrain, run_federaser
 from ..baselines.common import build_world, pooled_acc
 from ..baselines.mimir import run_mimir
 from ..baselines.mimir_unlearn import run_mimir_unlearn
+from ..device import to_device
 from .metrics import backdoor_success_rate
 
 
@@ -62,6 +63,7 @@ def _eval_mimir(model, clients, target, size):
     with torch.no_grad():
         for cl in clients:
             for x, y in cl.test_loader:
+                x, y = to_device(model, x, y)
                 c += (model(x, cl.descriptor).argmax(1) == y).sum().item(); n += len(y)
             for x, _ in tl[cl.id]:
                 hit += (model(x, cl.descriptor).argmax(1) == target).sum().item(); m_ += len(x)

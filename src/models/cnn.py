@@ -19,6 +19,7 @@ class BackboneCNN(nn.Module):
         self.in_channels, self.image_size, self.num_classes = in_channels, image_size, num_classes
 
     def features(self, x, return_acts: bool = False):
+        x = x.to(self.conv1.weight.device)
         a1 = F.relu(self.conv1(x))
         a2 = F.relu(self.conv2(F.max_pool2d(a1, 2)))
         f = F.relu(self.fc(torch.flatten(F.max_pool2d(a2, 2), 1)))

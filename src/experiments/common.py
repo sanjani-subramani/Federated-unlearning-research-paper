@@ -5,6 +5,7 @@ import torch, torch.nn as nn
 import yaml
 from torch.utils.data import DataLoader
 from ..fl import FLConfig, seed_everything
+from ..device import set_device, to_device
 from ..baselines.common import build_world, init_model, pooled_acc
 from ..baselines.fedavg import run_fedavg
 from ..baselines.mimir import run_mimir, MimirClient, MimirServer
@@ -31,7 +32,7 @@ def fl_config(cfg, seed, tag=""):
 
 def setup_device(gpu):
     if gpu and torch.cuda.is_available():
-        torch.set_default_device("cuda"); print("device: cuda (EXPERIMENTAL path: never run on this CPU-only machine)")
+        set_device("cuda"); print("device: cuda (EXPERIMENTAL path: never run on this CPU-only machine)")
     else:
         if gpu: print("WARNING: --gpu given but CUDA is not available; running on CPU")
         torch.set_num_threads(max(1, (os.cpu_count() or 4) // 2))
@@ -113,6 +114,7 @@ def acc_mimir(model, clients):
     with torch.no_grad():
         for cl in clients:
             for x, y in cl.test_loader:
+                x, y = to_device(model, x, y)
                 c += (model(x, cl.descriptor).argmax(1) == y).sum().item(); n += len(y)
     return c / n if n else float("nan")
 

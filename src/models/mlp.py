@@ -11,7 +11,7 @@ class HeartMLP(nn.Module):
         self.head = nn.Linear(self.feat_dim, num_classes)
 
     def features(self, x, return_acts: bool = False):
-        f = self.body(x)
+        f = self.body(x.to(self.body[0].weight.device))
         return (f, []) if return_acts else f
 
     def forward(self, x):

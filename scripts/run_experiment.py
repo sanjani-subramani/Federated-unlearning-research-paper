@@ -10,7 +10,8 @@ unlearned model and writes results/<config>/seed_<seed>/<method>/forget<id>[_eps
 Every finished job is skipped on a re-run (resume after a Colab timeout). FedEraser needs every stored
 client update of the FedAvg run in memory/disk: rounds x selected clients x model size (about 13 GB for the
 FEMNIST config); use a high-RAM runtime or a smaller --rounds.
---gpu only sets CUDA as torch's default device (EXPERIMENTAL, not testable on the CPU-only machine used for development).
+--gpu puts the models on CUDA (data stays on the CPU and is moved per forward pass, see src/device.py). EXPERIMENTAL:
+not testable on the CPU-only machine used for development.
 """
 import argparse, os, sys, time, traceback
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT); os.chdir(ROOT)
