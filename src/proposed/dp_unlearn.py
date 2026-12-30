@@ -63,7 +63,7 @@ def _loss_one(params, fwd, x, prompt, f_tf, lg_tr, acts_tr, beta, gamma, tau):
     l_f = 1 - F.cosine_similarity(fp, f_tf[None], dim=1).mean()
     pt, ls = F.softmax(lg_tr / tau, -1), F.log_softmax(lg[0] / tau, -1)
     l_k = tau ** 2 * (pt * (torch.log(pt + 1e-12) - ls)).sum()
-    l_a = sum((_att(t) - _att(a[0])).norm() for t, a in zip(acts_tr, acts)) / len(acts)
+    l_a = sum(((_att(t) - _att(a[0])) ** 2).sum() for t, a in zip(acts_tr, acts)) / len(acts)   # squared: see mimir_unlearn.att_loss
     return l_f + beta * l_k + gamma * l_a
 
 

@@ -96,7 +96,7 @@ for f in forget_list:
             if done("proposed", fname): continue
             try:
                 t = time.time()
-                res = run_proposed(cfl, [f], epsilon=eps, trained=mi, update_log=mlog, scheme=scheme, dp_config=DPUnlearnConfig(seed=seed, **cfg.get("dp", {})))
+                res = run_proposed(cfl, [f], epsilon=eps, trained=mi, update_log=mlog, scheme=scheme, dp_config=DPUnlearnConfig(seed=seed, **cfg.get("dp", {})), defense_config=RECORD_ONLY)
                 dt = time.time() - t
                 for p in mi["model"].parameters(): p.requires_grad_(True)
                 for p in res["model"].parameters(): p.requires_grad_(True)
@@ -104,6 +104,7 @@ for f in forget_list:
                 att = run_attack_suite([x for x in attacks if x != "trojan"], Plain(mi["model"], ref.descriptor), Plain(res["model"], ref.descriptor), fclient, None, seed=seed)
                 dpi = res["dp"] and {k: res["dp"][k] for k in ("epsilon_spent", "epsilon_target", "delta", "noise_multiplier", "steps_taken", "steps_planned", "budget_exhausted")}
                 finish("proposed", fname, {"forget_client": f, "epsilon": eps, "runtime_s": dt, "rejected": res["rejected"], "dp": dpi,
+                       "defense_flagged": res["defense_report"]["requests"][f]["flagged"],
                        "defense": res["defense_report"], "verification": res["verification"], "timings_s": res["timings_s"],
                        "accuracy": evaluate_models(res["model"], mi["clients"], f, True), "attacks": att})
             except Exception: print("FAILED proposed", f, eps); traceback.print_exc()

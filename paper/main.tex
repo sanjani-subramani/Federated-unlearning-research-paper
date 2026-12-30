@@ -113,11 +113,11 @@ Three adversaries are considered, each matching an open challenge of the introdu
 
 \section{Proposed Method}\label{sec:method}
 \subsection{DP-Certified Unlearning}\label{sec:dp}
-\textbf{Base procedure.} Mimir unlearns with an adversarial data generator $G$ (noise to image), a \emph{student} $S$ (the trained backbone, evaluated with a retained descriptor $d_r$), a \emph{retained teacher} $T_R$ (the original backbone with $d_r$) and a \emph{forgotten teacher} $T_F$ (the original backbone with the forgotten descriptor $d_f$) \cite{wu2025mimir}. The student is trained to move its features away from those of $T_F$, to stay close to $T_R$'s softmax outputs, and to keep $T_R$'s attention maps:
+\textbf{Base procedure.} Mimir unlearns with an adversarial data generator $G$ (noise to image), a \emph{student} $S$ (the trained backbone, evaluated with a retained descriptor $d_r$), a \emph{retained teacher} $T_R$ (the original backbone with $d_r$) and a \emph{forgotten teacher} $T_F$ (the original backbone with the forgotten descriptor $d_f$) \cite{wu2025mimir}. The student is trained to align its features with those of $T_F$ (the masking step of \cite{wu2025mimir}), to stay close to $T_R$'s softmax outputs, and to keep $T_R$'s attention maps:
 \begin{equation}
 \mathcal{L}_S=\mathcal{L}_F+\beta\mathcal{L}_K+\gamma\mathcal{L}_{att},
 \end{equation}
-where $\mathcal{L}_F$ is one minus the cosine similarity of the student and $T_F$ features, $\mathcal{L}_K=\tau^2\mathrm{KL}(T_R\,\|\,S)$ on temperature-softened outputs, and $\mathcal{L}_{att}$ is an attention-map distance on convolutional activations. The generator maximises $\mathcal{L}_F+\beta\mathcal{L}_K$. Here $\beta=5$, $\gamma=2$ and $\tau=2$.
+where $\mathcal{L}_F$ is one minus the cosine similarity of the student and $T_F$ features, $\mathcal{L}_K=\tau^2\mathrm{KL}(T_R\,\|\,S)$ on temperature-softened outputs, and $\mathcal{L}_{att}$ is the squared distance between normalised attention maps of convolutional activations (squared, unlike in \cite{wu2025mimir}, because with the plain norm the gradient does not vanish when student and teacher agree, which destroyed the model in our runs). The generator maximises $\mathcal{L}_F+\beta\mathcal{L}_K$. Here $\beta=5$, $\gamma=2$ and $\tau=2$.
 
 \textbf{Private distillation.} Each distillation step touches the teacher models on a batch of pseudo-samples, so differential privacy \cite{dwork2006calibrating,dwork2014algorithmic} in the DP-SGD style is applied to every gradient used to update the student. For a mini-batch of $B$ pseudo-samples with per-sample gradients $g_i$,
 \begin{equation}
@@ -250,11 +250,11 @@ All components are implemented in PyTorch on top of an own re-implementation of 
 
 \input{tables/smoke_utility.tex}
 
-\textbf{Utility and budget.} Table~\ref{tab:utility} shows that the accountant spends the budget as planned ($\epsilon=9.995$ of $10$ after 120 steps, $\sigma=5.89$). Retained-client accuracy is $0.491$ for the trained Mimir model and for plain Mimir unlearning, and falls to $0.417$ under DP noise. Plain Mimir unlearning leaves the accuracy unchanged to three digits in this run, consistent with a procedure whose loss is already close to zero because the descriptors of a short run have barely diverged; it is effectively a no-op at this scale, which also limits what any comparison against it can show.
+\textbf{Utility and budget.} Table~\ref{tab:utility} shows that the accountant spends the budget as planned ($\epsilon=9.995$ of $10$ after 120 steps, $\sigma=5.89$). Retained-client accuracy is $0.491$ for the trained Mimir model and for plain Mimir unlearning, and falls to $0.410$ under DP noise. Plain Mimir unlearning leaves the accuracy unchanged to three digits in this run, because in the current implementation the private descriptor has practically no effect on the prompt, so the two teachers give the same output and there is nothing to unlearn. This also holds in longer local runs and limits what any comparison can show: the accuracy drop of the proposed method is the cost of DP noise, not evidence of forgetting.
 
 \input{tables/smoke_attacks.tex}
 
-\textbf{Attacks.} Table~\ref{tab:attacks} reports FUIA with the parameter difference only and MIA. The reconstruction quality is at the level of noise for both models (PSNR about 7\,dB); the proposed model's PSNR is \emph{not} lower than that of plain Mimir unlearning, so no privacy benefit against FUIA can be claimed from this run. Because plain Mimir unlearning barely changes the model here, the attacker has almost no difference to exploit in the baseline either. All MIA accuracies lie around $0.47$--$0.51$ and the AUCs around $0.5$; the attack is not able to separate members from non-members for any model.
+\textbf{Attacks.} Table~\ref{tab:attacks} reports FUIA with the parameter difference only and MIA. The reconstruction quality is at the level of noise for both models (PSNR about 5 and 7\,dB); the proposed model's PSNR is \emph{not} lower than that of plain Mimir unlearning, so no privacy benefit against FUIA can be claimed from this run. Because plain Mimir unlearning barely changes the model here, the attacker has almost no difference to exploit in the baseline either. All MIA accuracies lie around $0.47$--$0.51$ and the AUCs around $0.5$; the attack is not able to separate members from non-members for any model.
 
 \input{tables/smoke_defense.tex}
 

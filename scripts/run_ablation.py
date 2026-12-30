@@ -1,6 +1,7 @@
 """Ablations of the proposed framework (results/<config>/ablations/<variant>_seed<seed>_forget<id>.json).
 
   full          : defense + DP unlearning + verification proof (reference)
+                  (clean requests: the defense verdict is recorded, not enforced; see src/experiments/common.py)
   no_dp         : defense + plain Mimir unlearning (no clipping / noise / accounting) + proof
   no_defense    : DP unlearning + proof, defense switched off; also run on a poisoned requester (see 'poisoned')
   no_verification: defense + DP unlearning, no proof (runtime saved = proof generation + verification time)
@@ -66,8 +67,8 @@ for f in forget_list:
     todo = lambda v: not os.path.exists(os.path.join(base, f"{v}_seed{seed}_forget{f}.json"))
     try:
         if todo("full"):
-            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc); dt = time.time() - t
-            finish("full", f, {"runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
+            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=RECORD_ONLY); dt = time.time() - t
+            finish("full", f, {"defense_flagged": r["defense_report"]["requests"][f]["flagged"], "runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
                                "verification_ok": r["verification"] and r["verification"]["ok"], **evaluate_mimir_model(r["model"], f, ref, fclient)})
         if todo("no_dp"):
             t = time.time(); flagged, score, why = detect_malicious(f, mlog); td = time.time() - t
@@ -76,8 +77,8 @@ for f in forget_list:
             finish("no_dp", f, {"runtime_s": td + tu + tp, "timings_s": {"defense": td, "unlearn": tu, "proof": tp}, "rejected": flagged, "dp": None, "verification_ok": ok,
                                 **evaluate_mimir_model(mu["model"], f, ref, fclient)})
         if todo("no_verification"):
-            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, make_proof=False); dt = time.time() - t
-            finish("no_verification", f, {"runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
+            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, make_proof=False, defense_config=RECORD_ONLY); dt = time.time() - t
+            finish("no_verification", f, {"defense_flagged": r["defense_report"]["requests"][f]["flagged"], "runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
                                           **evaluate_mimir_model(r["model"], f, ref, fclient)})
         if todo("no_defense"):
             t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=DefenseConfig(policy="off")); dt = time.time() - t

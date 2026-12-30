@@ -6,8 +6,10 @@ Author: Sanjani Subramani.
 Draft complete (`paper/main.tex`, compiles to 8 pages with IEEEtran). Full-scale results are **pending**: Section VI contains a CPU smoke test (5 FEMNIST clients, 10 rounds) and placeholders for Tables I-IV and the figures. The abstract and conclusion already say so.
 
 Known weak points of the current evidence (state these honestly, do not hide them):
-- FUIA PSNR of the proposed model (7.63 dB) was not lower than plain Mimir unlearning (7.05 dB) in the smoke test; plain Mimir unlearning was effectively a no-op at that scale.
-- DP noise at eps=10 lowered retained accuracy from 0.491 to 0.417.
+- **Blocker:** the private descriptor has practically no effect on the Mimir prompt, so Mimir unlearning and the proposed method do not forget (see `docs/MIMIR_SPECS.md`, section 6). Fix the prompt design and retrain before reporting any unlearning result.
+- **Blocker:** the request defense flags honest clients on non-IID FEMNIST (32 of 50 in a local 50-client, 80-round diagnostic; its cosine threshold of 0.1 is at the median honest value). The runners record its verdict on clean requests without enforcing it.
+- FUIA PSNR of the proposed model (7.14 dB) was not lower than plain Mimir unlearning (5.11 dB) in the smoke test.
+- DP noise at eps=10 lowered retained accuracy from 0.491 to 0.410.
 - Defense: client 0 scored 0.30 in the clean run and 0.70 when poisoned (cut-off 0.5); single seed, no adaptive attacker.
 - The backdoor experiment is a poisoned-client backdoor, not the gradient-matched Trojan attack of Zhang et al.
 - The verification proves log integrity, not forgetting.

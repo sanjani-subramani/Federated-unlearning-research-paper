@@ -16,7 +16,10 @@ def _att_map(a):
 
 
 def att_loss(acts_t, acts_s):
-    return sum((_att_map(t) - _att_map(s)).norm(dim=1).mean() for t, s in zip(acts_t, acts_s)) / len(acts_t)
+    # SQUARED distance (the paper writes the plain L2 norm). The student starts identical to the teacher, where the
+    # plain norm still has a unit-length gradient; those kicks with momentum destroyed the whole model. The squared
+    # distance has a gradient that vanishes when the maps agree.
+    return sum(((_att_map(t) - _att_map(s)) ** 2).sum(dim=1).mean() for t, s in zip(acts_t, acts_s)) / len(acts_t)
 
 
 def kd_loss(logits_t, logits_s, tau):

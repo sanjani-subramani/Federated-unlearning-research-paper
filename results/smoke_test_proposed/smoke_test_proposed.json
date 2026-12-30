@@ -14,7 +14,7 @@
   },
   "epsilon": 10.0,
   "mimir_trained_retained_acc": 0.4911660777385159,
-  "plain_mimir_unlearn_s": 53.769877433776855,
+  "plain_mimir_unlearn_s": 19.707634687423706,
   "plain_mimir_unlearn_retained_acc": 0.4911660777385159,
   "proposed": {
     "rejected": false,
@@ -34,10 +34,10 @@
     "noise_multiplier": 5.887186927537326,
     "steps": 120,
     "timings_s": {
-      "defense_plus_unlearn": 79.45950770378113,
-      "dp_unlearn_only": 79.41293931007385,
-      "proof_gen": 0.13463878631591797,
-      "proof_verify": 0.31971144676208496
+      "defense_plus_unlearn": 31.567304134368896,
+      "dp_unlearn_only": 31.532447814941406,
+      "proof_gen": 0.042365312576293945,
+      "proof_verify": 0.12479019165039062
     },
     "verification": {
       "ok": true,
@@ -51,24 +51,24 @@
       "model_changed": true,
       "pedersen_homomorphic_check": true
     },
-    "retained_acc": 0.4169611307420495
+    "retained_acc": 0.4098939929328622
   },
   "fuia_diff_only": {
     "plain_mimir_unlearned": {
       "final_cos": [
-        0.09416763484477997
+        0.02017803303897381
       ],
-      "mse": 0.19706545770168304,
-      "psnr": 7.053894936517279,
-      "ssim": -0.006756595801562071
+      "mse": 0.3085242211818695,
+      "psnr": 5.107107353172548,
+      "ssim": -0.022748656570911407
     },
     "proposed_unlearned": {
       "final_cos": [
-        0.01330062747001648
+        0.011936203576624393
       ],
-      "mse": 0.17255109548568726,
-      "psnr": 7.630822791318179,
-      "ssim": 0.04755299910902977
+      "mse": 0.19341176748275757,
+      "psnr": 7.135171062749549,
+      "ssim": 0.06589888781309128
     }
   },
   "mia": {
@@ -94,41 +94,41 @@
     },
     "plain_mimir_unlearned": {
       "threshold": {
-        "accuracy": 0.5068493150684932,
+        "accuracy": 0.4931506849315068,
         "auc": 0.4857357357357358,
-        "precision": 0.5,
+        "precision": 0.48484848484848486,
         "recall": 0.4444444444444444,
         "oracle_best_accuracy": 0.541095890410959,
         "n_test": 73
       },
       "classifier": {
         "accuracy": 0.4931506849315068,
-        "auc": 0.545045045045045,
+        "auc": 0.5427927927927928,
         "precision": 0.4838709677419355,
         "recall": 0.4166666666666667,
         "n_test": 73,
-        "mean_member_prob_on_members": 0.4990878105163574,
-        "priaa": 0.0009121894836425781
+        "mean_member_prob_on_members": 0.49881303310394287,
+        "priaa": 0.001186966896057129
       },
       "n_per_class": 73
     },
     "proposed_unlearned": {
       "threshold": {
-        "accuracy": 0.4794520547945205,
-        "auc": 0.5225225225225225,
-        "precision": 0.46875,
-        "recall": 0.4166666666666667,
-        "oracle_best_accuracy": 0.541095890410959,
+        "accuracy": 0.5068493150684932,
+        "auc": 0.5202702702702703,
+        "precision": 0.5,
+        "recall": 0.4444444444444444,
+        "oracle_best_accuracy": 0.547945205479452,
         "n_test": 73
       },
       "classifier": {
-        "accuracy": 0.4657534246575342,
-        "auc": 0.5225225225225225,
-        "precision": 0.4594594594594595,
+        "accuracy": 0.4794520547945205,
+        "auc": 0.5202702702702703,
+        "precision": 0.4722222222222222,
         "recall": 0.4722222222222222,
         "n_test": 73,
-        "mean_member_prob_on_members": 0.511214554309845,
-        "priaa": 0.01121455430984497
+        "mean_member_prob_on_members": 0.5107990503311157,
+        "priaa": 0.010799050331115723
       },
       "n_per_class": 73
     }
@@ -193,5 +193,5 @@
     },
     "model_returned_is_original": true
   },
-  "runtime_total_s": 275.378839969635
+  "runtime_total_s": 109.27635264396667
 }

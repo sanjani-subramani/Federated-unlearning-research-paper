@@ -14,6 +14,12 @@ from ..attacks.fuia import run_fuia, FUIAConfig
 from ..attacks.mia import run_mia, run_paired_mia, MIAConfig
 from ..proposed.update_log import UpdateLog
 from ..proposed.verify import PedersenScheme
+from ..proposed.defense import DefenseConfig
+
+# Clean forget requests: the defense scores the request and its verdict is stored, but unlearning still runs, so
+# that the DP budget can be measured. A rejection would return the untouched model (identical for every epsilon).
+# The defense is enforced only in the poisoned-client experiments.
+RECORD_ONLY = DefenseConfig(policy="off")
 
 
 def load_config(path, overrides=None):
@@ -159,7 +165,9 @@ def one_line(tag, d):
     g = lambda v: "n/a" if v is None else f"{v:.4f}"
     return (f"{tag}: acc_rem={g(a.get('acc_remaining'))} acc_forgot={g(a.get('acc_forgotten'))} "
             f"time={d.get('runtime_s', float('nan')):.1f}s mia_paired_acc={g(m.get('accuracy'))} fuia_psnr={g(fu.get('psnr'))}"
-            + (f" eps_spent={d['dp']['epsilon_spent']:.3f}" if d.get("dp") else ""))
+            + (f" eps_spent={d['dp']['epsilon_spent']:.3f}" if d.get("dp") else "")
+            + (" defense=WOULD_REJECT" if d.get("defense_flagged") else "")
+            + (" REJECTED(no unlearning)" if d.get("rejected") is True else ""))
 
 
 # ------------------------------------------------------------------ poisoned-client scenario (backdoor / malicious request)
