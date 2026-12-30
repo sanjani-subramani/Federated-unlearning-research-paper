@@ -67,7 +67,7 @@ for f in forget_list:
     todo = lambda v: not os.path.exists(os.path.join(base, f"{v}_seed{seed}_forget{f}.json"))
     try:
         if todo("full"):
-            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=RECORD_ONLY); dt = time.time() - t
+            t = time.time(); r = run_proposed(cfl, [f], EPS, base="mimir", trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=RECORD_ONLY); dt = time.time() - t
             finish("full", f, {"defense_flagged": r["defense_report"]["requests"][f]["flagged"], "runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
                                "verification_ok": r["verification"] and r["verification"]["ok"], **evaluate_mimir_model(r["model"], f, ref, fclient)})
         if todo("no_dp"):
@@ -77,17 +77,17 @@ for f in forget_list:
             finish("no_dp", f, {"runtime_s": td + tu + tp, "timings_s": {"defense": td, "unlearn": tu, "proof": tp}, "rejected": flagged, "dp": None, "verification_ok": ok,
                                 **evaluate_mimir_model(mu["model"], f, ref, fclient)})
         if todo("no_verification"):
-            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, make_proof=False, defense_config=RECORD_ONLY); dt = time.time() - t
+            t = time.time(); r = run_proposed(cfl, [f], EPS, base="mimir", trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, make_proof=False, defense_config=RECORD_ONLY); dt = time.time() - t
             finish("no_verification", f, {"defense_flagged": r["defense_report"]["requests"][f]["flagged"], "runtime_s": dt, "timings_s": r["timings_s"], "rejected": r["rejected"], "dp": r["dp"] and {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
                                           **evaluate_mimir_model(r["model"], f, ref, fclient)})
         if todo("no_defense"):
-            t = time.time(); r = run_proposed(cfl, [f], EPS, trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=DefenseConfig(policy="off")); dt = time.time() - t
+            t = time.time(); r = run_proposed(cfl, [f], EPS, base="mimir", trained=mi, update_log=mlog, scheme=scheme, dp_config=dpc, defense_config=DefenseConfig(policy="off")); dt = time.time() - t
             rec = {"runtime_s": dt, "timings_s": r["timings_s"], "rejected": False, "dp": {k: r["dp"][k] for k in ("epsilon_spent", "noise_multiplier", "steps_taken")},
                    "verification_ok": r["verification"]["ok"], "clean_request_flagged_by_defense": r["defense_report"]["requests"][f]["flagged"], **evaluate_mimir_model(r["model"], f, ref, fclient)}
             if not a.no_poisoned:
                 pm, plog, _, npois = poisoned_mimir(cfl, f, 0.5); ret = [c for c in pm["clients"] if c.id != f]
-                on = run_proposed(cfl, [f], EPS, trained=pm, update_log=plog, scheme=None, make_proof=False, dp_config=dpc)
-                off = run_proposed(cfl, [f], EPS, trained=pm, update_log=plog, scheme=None, make_proof=False, dp_config=dpc, defense_config=DefenseConfig(policy="off"))
+                on = run_proposed(cfl, [f], EPS, base="mimir", trained=pm, update_log=plog, scheme=None, make_proof=False, dp_config=dpc)
+                off = run_proposed(cfl, [f], EPS, base="mimir", trained=pm, update_log=plog, scheme=None, make_proof=False, dp_config=dpc, defense_config=DefenseConfig(policy="off"))
                 rec["poisoned"] = {"n_poisoned": npois, "before_unlearning": backdoor_eval_mimir(pm["model"], ret),
                                    "defense_on": {"rejected": on["rejected"], "score": on["defense_report"]["requests"][f]["score"], **backdoor_eval_mimir(on["model"], ret)},
                                    "defense_off": {"rejected": off["rejected"], **backdoor_eval_mimir(off["model"], ret)}}

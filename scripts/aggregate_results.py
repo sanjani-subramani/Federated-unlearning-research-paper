@@ -17,8 +17,8 @@ ap.add_argument("--tables", default=None); ap.add_argument("--figures", default=
 a = ap.parse_args()
 TAB = a.tables or os.path.join(a.results, "tables"); FIG = a.figures or os.path.join(a.results, "figures")
 os.makedirs(TAB, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-COL = {"Retrain": "#4c78a8", "Mimir retrain": "#72b7b2", "FedEraser": "#f58518", "Mimir": "#54a24b", "Proposed": "#b279a2"}
-NAMES = {"retrain": "Retrain", "federaser": "FedEraser", "mimir_retrain": "Mimir retrain", "mimir": "Mimir"}
+COL = {"Retrain": "#4c78a8", "Mimir retrain": "#72b7b2", "FedEraser": "#f58518", "Mimir": "#54a24b", "Proposed": "#b279a2", "Proposed on Mimir": "#9d755d"}
+NAMES = {"retrain": "Retrain", "federaser": "FedEraser", "mimir_retrain": "Mimir retrain", "mimir": "Mimir", "proposed_mimir": "Proposed on Mimir"}
 
 
 def tex(s): return str(s).replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
@@ -49,7 +49,7 @@ def collect(cfg_dir):
             for fp in sorted(glob.glob(os.path.join(md, "*.json"))):
                 d = load(fp)
                 if d is None: continue
-                key = (m, d.get("epsilon") if m == "proposed" else None)
+                key = (m, d.get("epsilon") if m.startswith("proposed") else None)
                 rows.setdefault(key, {}).setdefault(seed, []).append(d)
     return rows
 
@@ -60,12 +60,14 @@ def per_seed(recs_by_seed, getter):
 
 def label(key):
     m, e = key
-    return f"Proposed ($\\epsilon$={e:g})" if m == "proposed" else NAMES.get(m, m)
+    if m.startswith("proposed"): return f"{'Proposed' if m == 'proposed' else NAMES[m]} ($\\epsilon$={e:g})"
+    return NAMES.get(m, m)
 def plain_label(key):
     m, e = key
-    return f"Proposed (eps={e:g})" if m == "proposed" else NAMES.get(m, m)
+    if m.startswith("proposed"): return f"{'Proposed' if m == 'proposed' else NAMES[m]} (eps={e:g})"
+    return NAMES.get(m, m)
 def order(keys):
-    o = {"retrain": 0, "federaser": 1, "mimir_retrain": 2, "mimir": 3, "proposed": 4}
+    o = {"retrain": 0, "federaser": 1, "mimir_retrain": 2, "mimir": 3, "proposed": 4, "proposed_mimir": 5}
     return sorted([k for k in keys if k[0] in o], key=lambda k: (o[k[0]], k[1] or 0))
 
 
@@ -145,7 +147,7 @@ def run_one(cfg_name):
     body = []
     for k in keys:
         rt = ms(per_seed(rows[k], lambda r: dig(r, "runtime_s")), "{:.1f}")
-        tm = lambda f: ms(per_seed(rows[k], lambda r: dig(r, "timings_s", f)), "{:.1f}") if k[0] == "proposed" else "--"
+        tm = lambda f: ms(per_seed(rows[k], lambda r: dig(r, "timings_s", f)), "{:.1f}") if k[0].startswith("proposed") else "--"
         body.append([label(k), rt, tm("defense_plus_unlearn"), tm("proof_gen"), tm("proof_verify")])
     write_table(f"table4_runtime_{cfg_name}", ["Method", "Total (s)", "Defense+unlearn (s)", "Proof gen. (s)", "Proof verify (s)"], body,
                 f"Wall-clock runtime of the unlearning step on {tex(cfg_name)} (excludes the one-off FedAvg/Mimir training).")
@@ -156,7 +158,7 @@ def run_one(cfg_name):
         ys = [mean_of(per_seed(rows[k], lambda r: dig(r, "accuracy", "acc_remaining"))) for k in prop]
         ax.plot(eps, [np.nan if y is None else y for y in ys], "o-", color=COL["Proposed"], label="Proposed")
         for k in keys:
-            if k[0] != "proposed":
+            if not k[0].startswith("proposed"):
                 y = mean_of(per_seed(rows[k], lambda r: dig(r, "accuracy", "acc_remaining")))
                 if y is not None: ax.axhline(y, ls="--", color=COL[NAMES[k[0]]], label=NAMES[k[0]])
         ax.set_xscale("log"); ax.set_xlabel(r"privacy budget $\epsilon$"); ax.set_ylabel("accuracy (remaining clients)"); ax.set_title(f"Privacy-utility ({cfg_name})", fontsize=10)

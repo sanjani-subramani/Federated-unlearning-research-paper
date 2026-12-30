@@ -85,7 +85,7 @@ def sanitize_request(client_updates, global_updates, rank=4):
     return out
 
 
-def run_defended_unlearn(trained, forget_ids, stored_updates, epsilon=10.0, delta=1e-5, dp_config=None, config=None):
+def run_defended_unlearn(trained, forget_ids, stored_updates, epsilon=10.0, delta=1e-5, dp_config=None, config=None, unlearn=None):
     """Check every requester; reject the whole request if any requester is flagged, else run DP unlearning.
     Returns (result, report). On rejection `result` is `trained` unchanged."""
     cfg = config or DefenseConfig()
@@ -98,5 +98,5 @@ def run_defended_unlearn(trained, forget_ids, stored_updates, epsilon=10.0, delt
             report["warning"] = f"unlearning request from client {f} rejected: {reason}"
     if report["rejected"]:
         return trained, report
-    res = dp_unlearn(trained, list(forget_ids), epsilon, delta, dp_config)
+    res = (unlearn or dp_unlearn)(trained, list(forget_ids), epsilon, delta, dp_config)
     return res, report

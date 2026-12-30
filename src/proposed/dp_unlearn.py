@@ -39,6 +39,7 @@ class DPUnlearnConfig:
     z_dim: int = 100
     clip_norm: float = 1.0
     clip_norm_gen: float = 1.0
+    fed_clip_norm: float = 10.0       # per-client step bound of the FedEraser base (dp_plain.py)
     seed: int = 42
     noise_multiplier: float = None    # if None: calibrated from epsilon
     forget_weight: float = 1.0        # multiplies L_F (1 = paper, 0 = removed, -1 = reversed)

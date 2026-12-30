@@ -37,12 +37,12 @@ def acc(model, clients):
 
 
 # ================= Part A: clean =================
-trained, log, scheme = train_with_log(cfg)
+trained, log, scheme = train_with_log(cfg, base="mimir")
 clients = {c.id: c for c in trained["clients"]}; retained = [c for c in trained["clients"] if c.id != FORGET]
 R["mimir_trained_retained_acc"] = acc(trained["model"], retained)
 t = time.time(); base = run_mimir_unlearn(trained, [FORGET]); R["plain_mimir_unlearn_s"] = time.time() - t
 R["plain_mimir_unlearn_retained_acc"] = acc(base["model"], retained)
-prop = run_proposed(cfg, [FORGET], epsilon=EPS, trained=trained, update_log=log, scheme=scheme, dp_config=DPUnlearnConfig(seed=42),
+prop = run_proposed(cfg, [FORGET], epsilon=EPS, base="mimir", trained=trained, update_log=log, scheme=scheme, dp_config=DPUnlearnConfig(seed=42),
                     defense_config=DefenseConfig(policy="off"))     # clean run: verdict recorded, not enforced
 R["proposed"] = {"rejected": prop["rejected"], "defense": prop["defense_report"], "eps_spent": prop["epsilon_spent"], "delta": prop["delta"],
                  "noise_multiplier": prop["dp"]["noise_multiplier"], "steps": prop["dp"]["steps_taken"], "timings_s": prop["timings_s"],
@@ -69,8 +69,8 @@ R["clean_detection_all_clients"] = {c: detect_malicious(c, log)[1:] for c in ran
 strong = FLConfig(**{**cfg.as_dict(), "local_epochs": 3, "tag": "_proposed_poison"})
 world = build_world(strong); cl, gt, info = world
 m0 = [c for c in cl if c.id == FORGET][0]; m0.train_ds, pidx = poison_dataset(m0.train_ds, 0, 0.5, 42, 6); m0.num_samples = len(m0.train_ds)
-ptrained, plog, psch = train_with_log(strong, world=world, use_pedersen=False)
-pres = run_proposed(strong, [FORGET], epsilon=EPS, trained=ptrained, update_log=plog, scheme=None, make_proof=False)
+ptrained, plog, psch = train_with_log(strong, world=world, use_pedersen=False, base="mimir")
+pres = run_proposed(strong, [FORGET], epsilon=EPS, base="mimir", trained=ptrained, update_log=plog, scheme=None, make_proof=False)
 R["poisoned"] = {"n_poisoned": int(len(pidx)), "rejected": pres["rejected"], "defense": pres["defense_report"],
                  "scores_all_clients": {c: detect_malicious(c, plog)[1:] for c in range(5)},
                  "model_returned_is_original": pres["model"] is ptrained["model"]}

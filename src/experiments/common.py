@@ -180,7 +180,7 @@ def poisoned_mimir(cfg_fl, malicious_id, poison_rate=0.5, target_label=0, trigge
     m0 = [c for c in world[0] if c.id == malicious_id][0]
     m0.train_ds, idx = poison_dataset(m0.train_ds, target_label, poison_rate, cfg_fl.seed, trigger_size)
     m0.num_samples = len(m0.train_ds)
-    trained, log, scheme = train_with_log(cfg_fl, world=world, use_pedersen=pedersen)
+    trained, log, scheme = train_with_log(cfg_fl, world=world, use_pedersen=pedersen, base="mimir")
     return trained, log, scheme, int(len(idx))
 
 

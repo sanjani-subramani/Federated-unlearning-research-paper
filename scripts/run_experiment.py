@@ -1,13 +1,13 @@
 """Main experiment runner.
 
   python -I scripts/run_experiment.py --config configs/femnist.yaml --seed 42 [--gpu]
-         [--methods retrain,federaser,mimir_retrain,mimir,proposed] [--attacks fuia,mia,trojan]
+         [--methods retrain,federaser,proposed,mimir_retrain,mimir,proposed_mimir] [--attacks fuia,mia,trojan]
          [--forget 0,1,2] [--rounds N --clients N --local-epochs N --lr X --epsilons 0.1,1,10] [--out results]
 
 Per seed: trains FedAvg and Mimir once (cached under checkpoints/<config>/seed_<seed>/), then for every forget
 client runs Retrain, FedEraser, Mimir retrain (reference for the personalized methods; the forgotten client gets the
-mean retained descriptor), Mimir unlearning and the proposed method (one run per epsilon), attacks every
-unlearned model and writes results/<config>/seed_<seed>/<method>/forget<id>[_eps<e>].json.
+mean retained descriptor), Mimir unlearning, the proposed method on FedEraser and, as a hard case, on Mimir
+(one run per epsilon each), attacks every unlearned model and writes results/<config>/seed_<seed>/<method>/forget<id>[_eps<e>].json.
 Every finished job is skipped on a re-run (resume after a Colab timeout). FedEraser needs every stored
 client update of the FedAvg run in memory/disk: rounds x selected clients x model size (about 13 GB for the
 FEMNIST config); use a high-RAM runtime or a smaller --rounds.
@@ -24,16 +24,17 @@ from src.baselines.retrain import run_retrain
 from src.baselines.federaser import run_federaser
 from src.baselines.mimir import run_mimir
 from src.baselines.mimir_unlearn import run_mimir_unlearn
-from src.proposed.framework import run_proposed
+from src.proposed.framework import run_proposed, log_from_fedavg, train_with_log
+from src.proposed.verify import PedersenScheme
 from src.proposed.dp_unlearn import DPUnlearnConfig
 from src.proposed.defense import DefenseConfig
-from src.attacks.trojan import run_trojan_attack
+from src.attacks.trojan import run_trojan_attack, poison_dataset, _eval_plain
 from src.experiments.common import *
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--config", required=True); ap.add_argument("--seed", type=int, default=42)
 ap.add_argument("--gpu", action="store_true"); ap.add_argument("--out", default="results")
-ap.add_argument("--methods", default="retrain,federaser,mimir_retrain,mimir,proposed"); ap.add_argument("--attacks", default=None)
+ap.add_argument("--methods", default="retrain,federaser,proposed,mimir_retrain,mimir,proposed_mimir"); ap.add_argument("--attacks", default=None)
 ap.add_argument("--forget", default=None); ap.add_argument("--epsilons", default=None)
 ap.add_argument("--rounds", type=int); ap.add_argument("--clients", type=int); ap.add_argument("--local-epochs", type=int)
 ap.add_argument("--lr", type=float); ap.add_argument("--tag", default="")
@@ -69,10 +70,12 @@ def finish(method, fname, record):
     save_json(os.path.join(base, method, fname + ".json"), record); print(one_line(f"[{cfg['name']} s{seed}] {method}/{fname}", record), flush=True)
 
 
-need_fedavg = any(m in methods for m in ("retrain", "federaser"))
-need_mimir = any(m in methods for m in ("mimir_retrain", "mimir", "proposed"))
+need_fedavg = any(m in methods for m in ("retrain", "federaser", "proposed"))
+need_mimir = any(m in methods for m in ("mimir_retrain", "mimir", "proposed_mimir"))
 if need_fedavg:
     fa = get_fedavg(cfl, world, ck); fa_pl = fa["model"]; fa_pl.eval()
+if "proposed" in methods:
+    fscheme = PedersenScheme(); flog = log_from_fedavg(fa, fscheme)
 if need_mimir:
     mi, mlog, scheme = get_mimir(cfl, world, ck); mi["model"].eval()
 for f in forget_list:
@@ -87,6 +90,7 @@ for f in forget_list:
         try:
             t = time.time(); fe = run_federaser(cfl, [f], fa); dt = time.time() - t
             att = run_attack_suite([x for x in attacks if x != "trojan"], fa_pl, fe["model"], fclient, fa["updates"], seed=seed)
+            att["fuia_diff_only"] = run_attack_suite([x for x in attacks if x == "fuia"], fa_pl, fe["model"], fclient, None, seed=seed).get("fuia")
             finish("federaser", f"forget{f}", {"forget_client": f, "runtime_s": dt, "accuracy": evaluate_models(fe["model"], clients, f, False), "accuracy_before": evaluate_models(fa_pl, clients, f, False), "attacks": att})
         except Exception: print("FAILED federaser", f); traceback.print_exc()
     if "mimir_retrain" in methods and not done("mimir_retrain", f"forget{f}"):
@@ -117,14 +121,32 @@ for f in forget_list:
             if done("proposed", fname): continue
             try:
                 t = time.time()
-                res = run_proposed(cfl, [f], epsilon=eps, trained=mi, update_log=mlog, scheme=scheme, dp_config=DPUnlearnConfig(seed=seed, **cfg.get("dp", {})), defense_config=RECORD_ONLY)
+                res = run_proposed(cfl, [f], epsilon=eps, trained=fa, update_log=flog, scheme=fscheme, dp_config=DPUnlearnConfig(seed=seed, **cfg.get("dp", {})), defense_config=RECORD_ONLY)
+                dt = time.time() - t
+                for p in list(fa_pl.parameters()) + list(res["model"].parameters()): p.requires_grad_(True)
+                att = run_attack_suite([x for x in attacks if x != "trojan"], fa_pl, res["model"], fclient, fa["updates"], seed=seed)
+                att["fuia_diff_only"] = run_attack_suite([x for x in attacks if x == "fuia"], fa_pl, res["model"], fclient, None, seed=seed).get("fuia")
+                dpi = {k: res["dp"][k] for k in ("epsilon_spent", "epsilon_target", "delta", "noise_multiplier", "steps_taken", "steps_planned", "budget_exhausted")}
+                finish("proposed", fname, {"forget_client": f, "epsilon": eps, "base": "federaser", "runtime_s": dt, "rejected": res["rejected"], "dp": dpi,
+                       "defense_flagged": res["defense_report"]["requests"][f]["flagged"],
+                       "defense": res["defense_report"], "verification": res["verification"], "timings_s": res["timings_s"],
+                       "accuracy": evaluate_models(res["model"], clients, f, False),
+                       "accuracy_before": evaluate_models(fa_pl, clients, f, False), "attacks": att})
+            except Exception: print("FAILED proposed", f, eps); traceback.print_exc()
+    if "proposed_mimir" in methods:
+        for eps in cfg["dp_epsilons"]:
+            fname = f"forget{f}_eps{eps}"
+            if done("proposed_mimir", fname): continue
+            try:
+                t = time.time()
+                res = run_proposed(cfl, [f], epsilon=eps, base="mimir", trained=mi, update_log=mlog, scheme=scheme, dp_config=DPUnlearnConfig(seed=seed, **cfg.get("dp", {})), defense_config=RECORD_ONLY)
                 dt = time.time() - t
                 for p in mi["model"].parameters(): p.requires_grad_(True)
                 for p in res["model"].parameters(): p.requires_grad_(True)
                 ref = [c for c in mi["clients"] if c.id != f][0]
                 att = run_attack_suite([x for x in attacks if x != "trojan"], Plain(mi["model"], ref.descriptor), Plain(res["model"], ref.descriptor), fclient, None, seed=seed)
                 dpi = res["dp"] and {k: res["dp"][k] for k in ("epsilon_spent", "epsilon_target", "delta", "noise_multiplier", "steps_taken", "steps_planned", "budget_exhausted")}
-                finish("proposed", fname, {"forget_client": f, "epsilon": eps, "runtime_s": dt, "rejected": res["rejected"], "dp": dpi,
+                finish("proposed_mimir", fname, {"forget_client": f, "epsilon": eps, "runtime_s": dt, "rejected": res["rejected"], "dp": dpi,
                        "defense_flagged": res["defense_report"]["requests"][f]["flagged"],
                        "defense": res["defense_report"], "verification": res["verification"], "timings_s": res["timings_s"],
                        "accuracy": evaluate_models(res["model"], mi["clients"], f, True),
@@ -135,17 +157,18 @@ for f in forget_list:
             t = time.time()
             pr, ts = cfg.get("poison_rate", 0.5), cfg.get("trigger_size", 6)
             rec = run_trojan_attack(cfl, malicious_id=f, poison_rate=pr, target_label=0, trigger_size=ts)
-            pm, plog, _, npois = poisoned_mimir(cfl, f, pr, trigger_size=ts)
-            rec["proposed"] = {"n_poisoned": npois}
+            pworld = build_world(cfl)
+            m0 = [c for c in pworld[0] if c.id == f][0]
+            m0.train_ds, pidx = poison_dataset(m0.train_ds, 0, pr, cfl.seed, ts); m0.num_samples = len(m0.train_ds)
+            pm, plog, _ = train_with_log(cfl, world=pworld, use_pedersen=False)
             ret = [c for c in pm["clients"] if c.id != f]
-            rec["proposed"]["before_unlearning"] = backdoor_eval_mimir(pm["model"], ret, trigger_size=ts)
-            on = run_proposed(cfl, [f], epsilon=cfg["dp_epsilons"][-1], trained=pm, update_log=plog, scheme=None, make_proof=False)
-            rec["proposed"]["defense_on"] = {"rejected": on["rejected"], "report": on["defense_report"], **backdoor_eval_mimir(on["model"], ret, trigger_size=ts)}
-            off = run_proposed(cfl, [f], epsilon=cfg["dp_epsilons"][-1], trained=pm, update_log=plog, scheme=None, make_proof=False, defense_config=DefenseConfig(policy="off"))
-            rec["proposed"]["defense_off"] = {"rejected": off["rejected"], **backdoor_eval_mimir(off["model"], ret, trigger_size=ts)}
-            b = rec["proposed"]["before_unlearning"]
-            for tag, key in (("Proposed (defense on)", "defense_on"), ("Proposed (defense off)", "defense_off")):
-                r_ = rec["proposed"][key]
+            ev = lambda m: dict(zip(("clean_acc", "backdoor_sr"), _eval_plain(m, ret, 0, ts)))
+            eps = cfg["dp_epsilons"][-1]
+            b = ev(pm["model"])
+            rec["proposed"] = {"n_poisoned": int(len(pidx)), "base": "federaser", "epsilon": eps, "before_unlearning": b}
+            for tag, key, dcfg in (("Proposed (defense on)", "defense_on", None), ("Proposed (defense off)", "defense_off", DefenseConfig(policy="off"))):
+                out = run_proposed(cfl, [f], epsilon=eps, trained=pm, update_log=plog, scheme=None, make_proof=False, defense_config=dcfg)
+                r_ = rec["proposed"][key] = {"rejected": out["rejected"], "report": out["defense_report"], **ev(out["model"])}
                 rec["rows"].append({"method": tag, "clean_before": b["clean_acc"], "asr_before": b["backdoor_sr"],
                                     "clean_after": r_["clean_acc"], "asr_after": r_["backdoor_sr"], "rejected": r_["rejected"]})
             rec.update(forget_client=f, runtime_s=time.time() - t, accuracy={}, attacks={})

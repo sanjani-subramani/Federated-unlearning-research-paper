@@ -1,0 +1,249 @@
+{
+ "scenario": "backdoor",
+ "seed": 42,
+ "fl_config": {
+  "dataset": "femnist",
+  "num_rounds": 10,
+  "num_clients": 5,
+  "frac_selected": 1.0,
+  "local_epochs": 3,
+  "lr": 0.2,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_eval_proposed"
+ },
+ "clip_norm": 10.0,
+ "forget": {
+  "0": {
+   "retrain_acc_forgotten": 0.7534246575342466,
+   "no_unlearning": {
+    "acc_remaining": 0.7314487632508834,
+    "acc_forgotten": 0.7808219178082192,
+    "acc_all_clients": 0.7415730337078652,
+    "distance_to_retrain": 0.0273972602739726,
+    "clean_acc": 0.7314487632508834,
+    "backdoor_sr": 0.989010989010989,
+    "finite_weights": true
+   },
+   "retrain": {
+    "acc_remaining": 0.7491166077738516,
+    "acc_forgotten": 0.7534246575342466,
+    "acc_all_clients": 0.75,
+    "distance_to_retrain": 0.0,
+    "clean_acc": 0.7491166077738516,
+    "backdoor_sr": 0.014652014652014652,
+    "fuia": {
+     "psnr_mean": 7.641000776923238,
+     "psnr_per_image": [
+      8.81557669163515,
+      7.384441753444976,
+      8.855924577744846,
+      4.527394865426377,
+      8.621665996364843
+     ]
+    },
+    "finite_weights": true
+   },
+   "federaser": {
+    "acc_remaining": 0.6360424028268551,
+    "acc_forgotten": 0.5068493150684932,
+    "acc_all_clients": 0.6095505617977528,
+    "distance_to_retrain": 0.2465753424657534,
+    "clean_acc": 0.6360424028268551,
+    "backdoor_sr": 0.05128205128205128,
+    "fuia": {
+     "psnr_mean": 7.153551842332315,
+     "psnr_per_image": [
+      7.881585332903337,
+      7.141670108618106,
+      7.177912272151843,
+      6.390609590529016,
+      7.175981907459272
+     ]
+    },
+    "finite_weights": true
+   },
+   "proposed_eps10": {
+    "acc_remaining": 0.0353356890459364,
+    "acc_forgotten": 0.0547945205479452,
+    "acc_all_clients": 0.03932584269662921,
+    "distance_to_retrain": 0.6986301369863014,
+    "clean_acc": 0.0353356890459364,
+    "backdoor_sr": 1.0,
+    "fuia": {
+     "psnr_mean": null,
+     "psnr_per_image": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "finite_weights": false,
+    "epsilon_spent": 9.996751531576999,
+    "noise_multiplier": 1.7821599762851155,
+    "verification": {
+     "ok": true,
+     "rounds_match": true,
+     "chain_full": true,
+     "chain_retained": true,
+     "forgotten_excluded_from_reference": true,
+     "proof_hash": true,
+     "model_after_matches": true,
+     "model_before_matches": true,
+     "model_changed": true,
+     "pedersen_homomorphic_check": true
+    }
+   },
+   "proposed_sigma0.1": {
+    "acc_remaining": 0.0353356890459364,
+    "acc_forgotten": 0.0547945205479452,
+    "acc_all_clients": 0.03932584269662921,
+    "distance_to_retrain": 0.6986301369863014,
+    "clean_acc": 0.0353356890459364,
+    "backdoor_sr": 1.0,
+    "fuia": {
+     "psnr_mean": null,
+     "psnr_per_image": [
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    "finite_weights": false,
+    "epsilon_spent": 1110.12663110385,
+    "noise_multiplier": 0.1,
+    "verification": {
+     "ok": true,
+     "rounds_match": true,
+     "chain_full": true,
+     "chain_retained": true,
+     "forgotten_excluded_from_reference": true,
+     "proof_hash": true,
+     "model_after_matches": true,
+     "model_before_matches": true,
+     "model_changed": true,
+     "pedersen_homomorphic_check": true
+    }
+   },
+   "proposed_sigma0.01": {
+    "acc_remaining": 0.6925795053003534,
+    "acc_forgotten": 0.589041095890411,
+    "acc_all_clients": 0.6713483146067416,
+    "distance_to_retrain": 0.1643835616438356,
+    "clean_acc": 0.6925795053003534,
+    "backdoor_sr": 0.014652014652014652,
+    "fuia": {
+     "psnr_mean": 6.43820236336938,
+     "psnr_per_image": [
+      6.235477766216428,
+      7.197083371088643,
+      6.175233548436721,
+      6.294181029854286,
+      6.289036101250822
+     ]
+    },
+    "finite_weights": true,
+    "epsilon_spent": 110010.12663110385,
+    "noise_multiplier": 0.01,
+    "verification": {
+     "ok": true,
+     "rounds_match": true,
+     "chain_full": true,
+     "chain_retained": true,
+     "forgotten_excluded_from_reference": true,
+     "proof_hash": true,
+     "model_after_matches": true,
+     "model_before_matches": true,
+     "model_changed": true,
+     "pedersen_homomorphic_check": true
+    }
+   },
+   "proposed_sigma0.001": {
+    "acc_remaining": 0.6678445229681979,
+    "acc_forgotten": 0.6164383561643836,
+    "acc_all_clients": 0.6573033707865169,
+    "distance_to_retrain": 0.136986301369863,
+    "clean_acc": 0.6678445229681979,
+    "backdoor_sr": 0.040293040293040296,
+    "fuia": {
+     "psnr_mean": 7.356885543435328,
+     "psnr_per_image": [
+      8.260065331783707,
+      6.839661275201193,
+      7.0384328518899615,
+      7.407819889030326,
+      7.23844836927145
+     ]
+    },
+    "finite_weights": true,
+    "epsilon_spent": 11000010.126631103,
+    "noise_multiplier": 0.001,
+    "verification": {
+     "ok": true,
+     "rounds_match": true,
+     "chain_full": true,
+     "chain_retained": true,
+     "forgotten_excluded_from_reference": true,
+     "proof_hash": true,
+     "model_after_matches": true,
+     "model_before_matches": true,
+     "model_changed": true,
+     "pedersen_homomorphic_check": true
+    }
+   },
+   "proposed_clip_only": {
+    "acc_remaining": 0.6678445229681979,
+    "acc_forgotten": 0.6301369863013698,
+    "acc_all_clients": 0.6601123595505618,
+    "distance_to_retrain": 0.12328767123287676,
+    "clean_acc": 0.6678445229681979,
+    "backdoor_sr": 0.040293040293040296,
+    "fuia": {
+     "psnr_mean": 8.220971831971616,
+     "psnr_per_image": [
+      8.971007693789206,
+      7.292819943914944,
+      7.204247237603162,
+      9.86812544441964,
+      7.768658840131128
+     ]
+    },
+    "finite_weights": true,
+    "epsilon_spent": null,
+    "noise_multiplier": 0.0,
+    "verification": {
+     "ok": true,
+     "rounds_match": true,
+     "chain_full": true,
+     "chain_retained": true,
+     "forgotten_excluded_from_reference": true,
+     "proof_hash": true,
+     "model_after_matches": true,
+     "model_before_matches": true,
+     "model_changed": true,
+     "pedersen_homomorphic_check": true
+    }
+   },
+   "defense": {
+    "rejected": true,
+    "scores_all_clients": {
+     "0": 1.0,
+     "1": 0.0,
+     "2": 0.1,
+     "3": 0.1,
+     "4": 0.1
+    },
+    "flagged_clients": [
+     0
+    ],
+    "forgotten_is_poisoned": true
+   }
+  }
+ }
+}
