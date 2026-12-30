@@ -41,6 +41,7 @@ class DPUnlearnConfig:
     clip_norm_gen: float = 1.0
     seed: int = 42
     noise_multiplier: float = None    # if None: calibrated from epsilon
+    forget_weight: float = 1.0        # multiplies L_F (1 = paper, 0 = removed, -1 = reversed)
     add_noise: bool = True            # False = clipping only (ablation: "no DP")
 
 
@@ -58,13 +59,13 @@ def _att(a):
     return F.normalize((a ** 2).mean(-3).flatten(-2), dim=-1)
 
 
-def _loss_one(params, fwd, x, prompt, f_tf, lg_tr, acts_tr, beta, gamma, tau):
+def _loss_one(params, fwd, x, prompt, f_tf, lg_tr, acts_tr, beta, gamma, tau, w_f):
     lg, fp, acts = functional_call(fwd, params, (x[None], prompt))
     l_f = 1 - F.cosine_similarity(fp, f_tf[None], dim=1).mean()
     pt, ls = F.softmax(lg_tr / tau, -1), F.log_softmax(lg[0] / tau, -1)
     l_k = tau ** 2 * (pt * (torch.log(pt + 1e-12) - ls)).sum()
     l_a = sum(((_att(t) - _att(a[0])) ** 2).sum() for t, a in zip(acts_tr, acts)) / len(acts)   # squared: see mimir_unlearn.att_loss
-    return l_f + beta * l_k + gamma * l_a
+    return w_f * l_f + beta * l_k + gamma * l_a
 
 
 def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
@@ -93,7 +94,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
     planned = steps_student + steps_gen
     sigma = cfg.noise_multiplier if cfg.noise_multiplier is not None else calibrate_noise_multiplier(epsilon, delta, planned)
     acct = RDPAccountant(); exhausted = False; taken = 0; log = []
-    per_sample = vmap(grad(_loss_one), in_dims=(None, None, 0, None, 0, 0, 0, None, None, None))
+    per_sample = vmap(grad(_loss_one), in_dims=(None, None, 0, None, 0, 0, 0, None, None, None, None))
     for u in range(cfg.unlearn_rounds):
         gen.train()
         for _ in range(cfg.kd_rounds):
@@ -105,7 +106,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
                 _, f_tf, _ = teacher(x, d_f, return_acts=True)
                 lg_tr, _, acts_tr = teacher(x, d_r, return_acts=True)
             params = {k: v.detach() for k, v in fwd.named_parameters()}
-            g = per_sample(params, fwd, x, prompt, f_tf, lg_tr, acts_tr, cfg.beta, cfg.gamma, cfg.tau)
+            g = per_sample(params, fwd, x, prompt, f_tf, lg_tr, acts_tr, cfg.beta, cfg.gamma, cfg.tau, cfg.forget_weight)
             norms = torch.sqrt(sum((v.flatten(1) ** 2).sum(1) for v in g.values()))
             scale = (cfg.clip_norm / (norms + 1e-12)).clamp(max=1.0)
             for (k, p) in fwd.named_parameters():
@@ -122,7 +123,7 @@ def dp_unlearn(trained, forget_client_ids, epsilon, delta=1e-5, config=None):
             _, f_tf, _ = teacher(x, d_f, return_acts=True); lg_tr, _, _ = teacher(x, d_r, return_acts=True)
         l_f = (1 - F.cosine_similarity(f_s, f_tf, dim=1)).mean()
         l_k = cfg.tau ** 2 * F.kl_div(F.log_softmax(lg_s / cfg.tau, 1), F.softmax(lg_tr / cfg.tau, 1), reduction="batchmean")
-        opt_g.zero_grad(); (-(l_f + cfg.beta * l_k)).backward()
+        opt_g.zero_grad(); (-(cfg.forget_weight * l_f + cfg.beta * l_k)).backward()
         gp = [p for p in gen.parameters() if p.grad is not None]
         gn = torch.sqrt(sum((p.grad ** 2).sum() for p in gp))
         sc = min(1.0, cfg.clip_norm_gen / (float(gn) + 1e-12))

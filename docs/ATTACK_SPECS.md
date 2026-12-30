@@ -33,5 +33,18 @@ Author: Sanjani Subramani. Paraphrased in my own words from the local PDFs (FUIA
 ## C. Trojan attack on machine unlearning
 **What the paper does (not what the Phase 3 task describes).** The attack is triggered by the unlearning request itself, against fast retraining-based unlearning. The adversary uploads two sets: adversarial data (a few samples) and anti-adversarial (camouflage) data. Their gradients are crafted by gradient matching so that, while both are present, they cancel and the trained model behaves normally. When the adversary later requests deletion of the anti-adversarial data, the retraining from a cached earlier checkpoint no longer cancels, and the model is redirected to a chosen target model. Gradient requirements are Eq. 9-10; the crafted samples must stay within a distance epsilon of real auxiliary samples with matching labels (Eq. 11-12). Samples are generated with an L-BFGS gradient-matching optimisation (Eq. 14, Algorithm 1) with a calibration step for the gap left by the constraint.
 **Evaluation:** accuracy before and after the unlearning request, on MNIST, CIFAR-10, SVHN and USPS. Exact poison counts, trigger designs or ASR definitions: **not part of this paper's mechanism** (it does not use a visible trigger).
-**What Phase 3 implements instead.** The task asks for a conventional backdoor experiment: a malicious client poisons 10% of its data with a 4x4 white corner trigger and target label 0, trains normally, then is unlearned; we measure whether the backdoor survives. This is a related but different threat (backdoor persistence), consistent with how the Mimir paper evaluates backdoors. It is **not** a reproduction of the Trojan paper's gradient-cancellation attack, which is not implemented here (listed as future work).
-**My choices:** trigger = 4x4 white square at the bottom-right; poisoned samples are drawn from non-target-class samples; attack success rate = fraction of triggered test images whose true label is not the target that are predicted as the target.
+**What Phase 3 implements instead.** A conventional backdoor experiment: a malicious client adds a corner trigger to part of its data and relabels it to class 0, trains normally, then is unlearned; we measure whether the backdoor survives. This is a related but different threat (backdoor persistence), consistent with how the Mimir paper evaluates backdoors. It is **not** a reproduction of the Trojan paper's gradient-cancellation attack, which is not implemented here (listed as future work).
+**My choices:** trigger = 6x6 black/white checkerboard (2-pixel cells) at the bottom-right; poisoned samples are drawn from non-target-class samples; attack success rate = fraction of triggered test images whose true label is not the target that are predicted as the target.
+
+**Correction.** An earlier version used a 4x4 white square. FEMNIST images are black on white, and that corner is already white (99.996% of its pixels), so the trigger was invisible and the runs only relabelled clean images. All backdoor numbers produced with it are invalid.
+
+**Measured** (`configs/femnist_backdoor.yaml`: 5 clients, all selected each round, 10 rounds, 3 epochs, lr 0.2, 50% of the malicious client's data poisoned, seed 42; `results/femnist_backdoor/`):
+
+| Method | Model | Success before | Success after | Clean acc. before → after |
+|---|---|---|---|---|
+| Retrain | FedAvg | 0.989 | 0.015 | 0.731 → 0.749 |
+| FedEraser | FedAvg | 0.989 | 0.051 | 0.731 → 0.636 |
+| Mimir unlearning | Mimir | 0.560 | 0.553 | 0.724 → 0.731 |
+| Proposed, defense off | Mimir | 0.560 | 0.568 | 0.724 → 0.636 |
+
+A model trained without poisoning classifies 0.022 of triggered images as the target. With the defense on, the request is rejected (score 0.90). On the personalized model the backdoor stays below the 70% aim: raising the poison rate to 80% gave 0.344 and raising local epochs to 5 gave 0.037, so no further settings were tried.

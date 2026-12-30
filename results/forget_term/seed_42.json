@@ -1,0 +1,264 @@
+{
+ "seed": 42,
+ "epsilon": 10.0,
+ "clients": 50,
+ "rounds": 80,
+ "local_epochs": 2,
+ "lr": 0.1,
+ "rows": [
+  {
+   "forget_client": 0,
+   "method": "none",
+   "variant": "before",
+   "acc_remaining": 0.8224871134020618,
+   "acc_forgotten": 0.7808219178082192,
+   "acc_all_clients": 0.8215297450424929,
+   "distance_to_retrain": 0.0273972602739726,
+   "distance_to_mimir_retrain": 0.041095890410958846
+  },
+  {
+   "forget_client": 0,
+   "method": "mimir",
+   "variant": "current",
+   "acc_remaining": 0.7557989690721649,
+   "acc_forgotten": 0.6712328767123288,
+   "acc_all_clients": 0.7538558388416745,
+   "distance_to_retrain": 0.136986301369863,
+   "distance_to_mimir_retrain": 0.15068493150684925
+  },
+  {
+   "forget_client": 0,
+   "method": "proposed",
+   "variant": "current",
+   "acc_remaining": 0.7235824742268041,
+   "acc_forgotten": 0.6575342465753424,
+   "acc_all_clients": 0.722064841045011,
+   "distance_to_retrain": 0.15068493150684936,
+   "distance_to_mimir_retrain": 0.1643835616438356
+  },
+  {
+   "forget_client": 0,
+   "method": "mimir",
+   "variant": "removed",
+   "acc_remaining": 0.6839561855670103,
+   "acc_forgotten": 0.589041095890411,
+   "acc_all_clients": 0.6817752596789424,
+   "distance_to_retrain": 0.2191780821917808,
+   "distance_to_mimir_retrain": 0.23287671232876705
+  },
+  {
+   "forget_client": 0,
+   "method": "proposed",
+   "variant": "removed",
+   "acc_remaining": 0.7242268041237113,
+   "acc_forgotten": 0.6712328767123288,
+   "acc_all_clients": 0.7230091281082782,
+   "distance_to_retrain": 0.136986301369863,
+   "distance_to_mimir_retrain": 0.15068493150684925
+  },
+  {
+   "forget_client": 0,
+   "method": "mimir",
+   "variant": "reversed",
+   "acc_remaining": 0.005154639175257732,
+   "acc_forgotten": 0.0,
+   "acc_all_clients": 0.005036197670758577,
+   "distance_to_retrain": 0.8082191780821918,
+   "distance_to_mimir_retrain": 0.821917808219178
+  },
+  {
+   "forget_client": 0,
+   "method": "proposed",
+   "variant": "reversed",
+   "acc_remaining": 0.7190721649484536,
+   "acc_forgotten": 0.6712328767123288,
+   "acc_all_clients": 0.7179729304375196,
+   "distance_to_retrain": 0.136986301369863,
+   "distance_to_mimir_retrain": 0.15068493150684925
+  },
+  {
+   "forget_client": 1,
+   "method": "none",
+   "variant": "before",
+   "acc_remaining": 0.8240948413969882,
+   "acc_forgotten": 0.6785714285714286,
+   "acc_all_clients": 0.8215297450424929,
+   "distance_to_retrain": 0.05357142857142849,
+   "distance_to_mimir_retrain": 0.0357142857142857
+  },
+  {
+   "forget_client": 1,
+   "method": "mimir",
+   "variant": "current",
+   "acc_remaining": 0.00512656199935918,
+   "acc_forgotten": 0.0,
+   "acc_all_clients": 0.005036197670758577,
+   "distance_to_retrain": 0.7321428571428571,
+   "distance_to_mimir_retrain": 0.7142857142857143
+  },
+  {
+   "forget_client": 1,
+   "method": "proposed",
+   "variant": "current",
+   "acc_remaining": 0.7209227811598846,
+   "acc_forgotten": 0.5535714285714286,
+   "acc_all_clients": 0.7179729304375196,
+   "distance_to_retrain": 0.1785714285714285,
+   "distance_to_mimir_retrain": 0.1607142857142857
+  },
+  {
+   "forget_client": 1,
+   "method": "mimir",
+   "variant": "removed",
+   "acc_remaining": 0.45273950656840756,
+   "acc_forgotten": 0.375,
+   "acc_all_clients": 0.4513692162417375,
+   "distance_to_retrain": 0.3571428571428571,
+   "distance_to_mimir_retrain": 0.3392857142857143
+  },
+  {
+   "forget_client": 1,
+   "method": "proposed",
+   "variant": "removed",
+   "acc_remaining": 0.7254085229093239,
+   "acc_forgotten": 0.5357142857142857,
+   "acc_all_clients": 0.722064841045011,
+   "distance_to_retrain": 0.1964285714285714,
+   "distance_to_mimir_retrain": 0.1785714285714286
+  },
+  {
+   "forget_client": 1,
+   "method": "mimir",
+   "variant": "reversed",
+   "acc_remaining": 0.01762255687279718,
+   "acc_forgotten": 0.0,
+   "acc_all_clients": 0.017311929493232608,
+   "distance_to_retrain": 0.7321428571428571,
+   "distance_to_mimir_retrain": 0.7142857142857143
+  },
+  {
+   "forget_client": 1,
+   "method": "proposed",
+   "variant": "reversed",
+   "acc_remaining": 0.7234860621595642,
+   "acc_forgotten": 0.5535714285714286,
+   "acc_all_clients": 0.720491029272899,
+   "distance_to_retrain": 0.1785714285714285,
+   "distance_to_mimir_retrain": 0.1607142857142857
+  },
+  {
+   "forget_client": 2,
+   "method": "none",
+   "variant": "before",
+   "acc_remaining": 0.8224661071659135,
+   "acc_forgotten": 0.7848101265822784,
+   "acc_all_clients": 0.8215297450424929,
+   "distance_to_retrain": 0.0,
+   "distance_to_mimir_retrain": 0.012658227848101333
+  },
+  {
+   "forget_client": 2,
+   "method": "mimir",
+   "variant": "current",
+   "acc_remaining": 0.12136862491930278,
+   "acc_forgotten": 0.08860759493670886,
+   "acc_all_clients": 0.12055398174378344,
+   "distance_to_retrain": 0.6962025316455696,
+   "distance_to_mimir_retrain": 0.7088607594936709
+  },
+  {
+   "forget_client": 2,
+   "method": "proposed",
+   "variant": "current",
+   "acc_remaining": 0.7224015493867011,
+   "acc_forgotten": 0.7721518987341772,
+   "acc_all_clients": 0.723638652817123,
+   "distance_to_retrain": 0.012658227848101222,
+   "distance_to_mimir_retrain": 0.025316455696202556
+  },
+  {
+   "forget_client": 2,
+   "method": "mimir",
+   "variant": "removed",
+   "acc_remaining": 0.02485474499677211,
+   "acc_forgotten": 0.02531645569620253,
+   "acc_all_clients": 0.024866225999370474,
+   "distance_to_retrain": 0.7594936708860759,
+   "distance_to_mimir_retrain": 0.7721518987341772
+  },
+  {
+   "forget_client": 2,
+   "method": "proposed",
+   "variant": "removed",
+   "acc_remaining": 0.7204648160103292,
+   "acc_forgotten": 0.7721518987341772,
+   "acc_all_clients": 0.7217500786905886,
+   "distance_to_retrain": 0.012658227848101222,
+   "distance_to_mimir_retrain": 0.025316455696202556
+  },
+  {
+   "forget_client": 2,
+   "method": "mimir",
+   "variant": "reversed",
+   "acc_remaining": 0.004841833440929632,
+   "acc_forgotten": 0.012658227848101266,
+   "acc_all_clients": 0.005036197670758577,
+   "distance_to_retrain": 0.7721518987341772,
+   "distance_to_mimir_retrain": 0.7848101265822786
+  },
+  {
+   "forget_client": 2,
+   "method": "proposed",
+   "variant": "reversed",
+   "acc_remaining": 0.7188508715300194,
+   "acc_forgotten": 0.759493670886076,
+   "acc_all_clients": 0.7198615045640542,
+   "distance_to_retrain": 0.025316455696202445,
+   "distance_to_mimir_retrain": 0.03797468354430378
+  }
+ ],
+ "mean": {
+  "none/before": {
+   "acc_remaining": 0.8230160206549879,
+   "acc_forgotten": 0.7480678243206421,
+   "distance_to_retrain": 0.026989562948467032,
+   "distance_to_mimir_retrain": 0.029822801324448627
+  },
+  "mimir/current": {
+   "acc_remaining": 0.2940980519969423,
+   "acc_forgotten": 0.2532801572163459,
+   "distance_to_retrain": 0.5217772300527632,
+   "distance_to_mimir_retrain": 0.5246104684287448
+  },
+  "proposed/current": {
+   "acc_remaining": 0.7223022682577965,
+   "acc_forgotten": 0.661085857960316,
+   "distance_to_retrain": 0.11397152930879302,
+   "distance_to_mimir_retrain": 0.11680476768477462
+  },
+  "mimir/removed": {
+   "acc_remaining": 0.38718347904406336,
+   "acc_forgotten": 0.32978585052887116,
+   "distance_to_retrain": 0.44527153674023795,
+   "distance_to_mimir_retrain": 0.4481047751162195
+  },
+  "proposed/removed": {
+   "acc_remaining": 0.7233667143477881,
+   "acc_forgotten": 0.6596996870535973,
+   "distance_to_retrain": 0.11535770021551188,
+   "distance_to_mimir_retrain": 0.11819093859149347
+  },
+  "mimir/reversed": {
+   "acc_remaining": 0.009206343162994847,
+   "acc_forgotten": 0.004219409282700422,
+   "distance_to_retrain": 0.7708379779864086,
+   "distance_to_mimir_retrain": 0.7736712163623903
+  },
+  "proposed/reversed": {
+   "acc_remaining": 0.7204696995460124,
+   "acc_forgotten": 0.6614326587232778,
+   "distance_to_retrain": 0.11362472854583132,
+   "distance_to_mimir_retrain": 0.11645796692181291
+  }
+ }
+}

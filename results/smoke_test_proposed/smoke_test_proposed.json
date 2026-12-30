@@ -14,7 +14,7 @@
   },
   "epsilon": 10.0,
   "mimir_trained_retained_acc": 0.5053003533568905,
-  "plain_mimir_unlearn_s": 14.216262102127075,
+  "plain_mimir_unlearn_s": 24.04007863998413,
   "plain_mimir_unlearn_retained_acc": 0.48056537102473496,
   "proposed": {
     "rejected": false,
@@ -34,10 +34,10 @@
     "noise_multiplier": 5.887186927537326,
     "steps": 120,
     "timings_s": {
-      "defense_plus_unlearn": 22.515580415725708,
-      "dp_unlearn_only": 22.513585805892944,
-      "proof_gen": 0.03556632995605469,
-      "proof_verify": 0.11096954345703125
+      "defense_plus_unlearn": 34.53203892707825,
+      "dp_unlearn_only": 34.52792716026306,
+      "proof_gen": 0.05774092674255371,
+      "proof_verify": 0.13298916816711426
     },
     "verification": {
       "ok": true,
@@ -164,35 +164,35 @@
         "0": {
           "flagged": true,
           "score": 0.9,
-          "reason": "9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
+          "reason": "9/10 rounds flagged (norm check: 7, cosine check: 8); mean cos=0.303, mean norm/median=2.755; REJECT"
         }
       },
       "rejected": true,
-      "warning": "unlearning request from client 0 rejected: 9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
+      "warning": "unlearning request from client 0 rejected: 9/10 rounds flagged (norm check: 7, cosine check: 8); mean cos=0.303, mean norm/median=2.755; REJECT"
     },
     "scores_all_clients": {
       "0": [
         0.9,
-        "9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
+        "9/10 rounds flagged (norm check: 7, cosine check: 8); mean cos=0.303, mean norm/median=2.755; REJECT"
       ],
       "1": [
         0.0,
-        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.490, mean norm/median=0.879; accept"
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.495, mean norm/median=0.862; accept"
       ],
       "2": [
         0.0,
-        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.508, mean norm/median=0.983; accept"
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.512, mean norm/median=0.990; accept"
       ],
       "3": [
         0.0,
-        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.510, mean norm/median=1.005; accept"
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.507, mean norm/median=1.013; accept"
       ],
       "4": [
-        0.1,
-        "1/10 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.494, mean norm/median=0.981; accept"
+        0.0,
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.494, mean norm/median=1.003; accept"
       ]
     },
     "model_returned_is_original": true
   },
-  "runtime_total_s": 77.13578939437866
+  "runtime_total_s": 116.77370643615723
 }

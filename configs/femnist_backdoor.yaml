@@ -1,0 +1,16 @@
+# Backdoor-removal demonstration: 5 writers, all selected every round, so the poisoned client always takes part.
+# Trigger: 6x6 black/white checkerboard, half of the malicious client's training samples relabelled to class 0.
+dataset: femnist
+model: cnn
+num_clients: 5
+num_rounds: 10
+local_epochs: 3
+lr: 0.2
+batch_size: 32
+frac_selected: 1.0
+seeds: [42]
+forget_clients: [0]
+dp_epsilons: [10.0]
+attacks: [trojan]
+poison_rate: 0.5
+trigger_size: 6

@@ -27,7 +27,9 @@ def kd_loss(logits_t, logits_s, tau):
 
 
 def run_mimir_unlearn(trained, forget_client_ids, unlearn_rounds=20, kd_rounds=5, batch=64, beta=5.0, gamma=2.0,
-                      tau=2.0, lr_student=0.005, lr_gen=1e-3, z_dim=100, seed=42):
+                      tau=2.0, lr_student=0.005, lr_gen=1e-3, z_dim=100, seed=42,
+                      forget_weight=1.0):
+    """forget_weight multiplies L_F: 1 = the paper's objective, 0 = term removed, -1 = sign reversed."""
     t0 = time.time()
     torch.manual_seed(seed); rng = np.random.RandomState(seed)
     teacher = trained["model"]; teacher.eval()
@@ -62,11 +64,11 @@ def run_mimir_unlearn(trained, forget_client_ids, unlearn_rounds=20, kd_rounds=5
             d_r = retained[rng.randint(len(retained))].descriptor
             x = gen(torch.randn(batch, z_dim).to(dev)).detach()
             l_f, l_k, l_a = losses(x, d_r)
-            opt_s.zero_grad(); (l_f + beta * l_k + gamma * l_a).backward(); opt_s.step()
+            opt_s.zero_grad(); (forget_weight * l_f + beta * l_k + gamma * l_a).backward(); opt_s.step()
         d_r = retained[rng.randint(len(retained))].descriptor                   # generator step: maximise L_F + beta L_K
         x = gen(torch.randn(batch, z_dim).to(dev))
         l_f, l_k, _ = losses(x, d_r)
-        opt_g.zero_grad(); (-(l_f + beta * l_k)).backward(); opt_g.step()
+        opt_g.zero_grad(); (-(forget_weight * l_f + beta * l_k)).backward(); opt_g.step()
         log.append({"round": u, "L_F": l_f.item(), "L_K": l_k.item(), "L_att": l_a.item()})
     student.eval()
     out = {"model": student, "clients": retained, "forgotten": forget, "log": log, "runtime_s": time.time() - t0}

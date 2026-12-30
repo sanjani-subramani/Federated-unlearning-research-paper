@@ -68,7 +68,7 @@ R["clean_detection_all_clients"] = {c: detect_malicious(c, log)[1:] for c in ran
 # ================= Part B: poisoned client 0 =================
 strong = FLConfig(**{**cfg.as_dict(), "local_epochs": 3, "tag": "_proposed_poison"})
 world = build_world(strong); cl, gt, info = world
-m0 = [c for c in cl if c.id == FORGET][0]; m0.train_ds, pidx = poison_dataset(m0.train_ds, 0, 0.5, 42, 4); m0.num_samples = len(m0.train_ds)
+m0 = [c for c in cl if c.id == FORGET][0]; m0.train_ds, pidx = poison_dataset(m0.train_ds, 0, 0.5, 42, 6); m0.num_samples = len(m0.train_ds)
 ptrained, plog, psch = train_with_log(strong, world=world, use_pedersen=False)
 pres = run_proposed(strong, [FORGET], epsilon=EPS, trained=ptrained, update_log=plog, scheme=None, make_proof=False)
 R["poisoned"] = {"n_poisoned": int(len(pidx)), "rejected": pres["rejected"], "defense": pres["defense_report"],

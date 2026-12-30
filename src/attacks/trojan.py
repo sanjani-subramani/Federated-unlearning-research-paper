@@ -2,7 +2,8 @@
 
 NOTE: this is the conventional backdoor-persistence experiment requested for Phase 3. It is NOT the gradient-
 cancellation attack of the Trojan-attack paper (see docs/ATTACK_SPECS.md, section C).
-Images are normalised to [-1, 1], so "white" is the value 1.0.
+Images are normalised to [-1, 1]. The default trigger is a black/white checkerboard: a plain white patch is
+invisible on white-background images such as FEMNIST.
 """
 import numpy as np
 import torch
@@ -15,11 +16,16 @@ from ..device import to_device
 from .metrics import backdoor_success_rate
 
 
-def add_trigger(image, trigger_pattern=None, trigger_location="bottom_right", size=4, white=1.0):
+def checkerboard(channels, size, cell=2):
+    i = torch.arange(size) // cell
+    return (((i[:, None] + i[None, :]) % 2) * 2.0 - 1.0).expand(channels, size, size)
+
+
+def add_trigger(image, trigger_pattern=None, trigger_location="bottom_right", size=6):
     """Return a copy of `image` ((C,H,W) or (N,C,H,W)) with a patch stamped in a corner."""
     x = image.clone()
     c, h, w = x.shape[-3:]
-    pat = trigger_pattern if trigger_pattern is not None else torch.full((c, size, size), white)
+    pat = trigger_pattern if trigger_pattern is not None else checkerboard(c, size)
     ph, pw = pat.shape[-2:]
     r0, c0 = {"bottom_right": (h - ph, w - pw), "bottom_left": (h - ph, 0),
               "top_right": (0, w - pw), "top_left": (0, 0)}[trigger_location]
@@ -27,7 +33,7 @@ def add_trigger(image, trigger_pattern=None, trigger_location="bottom_right", si
     return x
 
 
-def poison_dataset(dataset, target_label, poison_rate, seed=42, size=4):
+def poison_dataset(dataset, target_label, poison_rate, seed=42, size=6):
     """New TensorDataset where `poison_rate` of the samples (chosen among non-target-class samples) carry the
     trigger and are relabelled to target_label. Returns (dataset, indices of poisoned samples)."""
     x, y = dataset.tensors[0].clone(), dataset.tensors[1].clone()
@@ -38,7 +44,7 @@ def poison_dataset(dataset, target_label, poison_rate, seed=42, size=4):
     return TensorDataset(x, y), idx
 
 
-def triggered_loader(clients, target_label, size=4, per_client=False):
+def triggered_loader(clients, target_label, size=6, per_client=False):
     """Triggered copies of the clients' local test images whose true label is not the target."""
     def one(c):
         x, y = c.test_ds.tensors; m = y != target_label
@@ -70,7 +76,7 @@ def _eval_mimir(model, clients, target, size):
     return c / n, hit / m_
 
 
-def run_trojan_attack(config, malicious_id=0, poison_rate=0.1, target_label=0, trigger_size=4, include_mimir=True,
+def run_trojan_attack(config, malicious_id=0, poison_rate=0.1, target_label=0, trigger_size=6, include_mimir=True,
                       include_clean_reference=True):
     """Train with a poisoned client, then unlearn it with Retrain / FedEraser / Mimir and re-measure.
     All numbers are measured on the test splits of the RETAINED clients only (clean accuracy and backdoor

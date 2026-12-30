@@ -133,15 +133,16 @@ for f in forget_list:
     if "trojan" in attacks and not done("trojan", f"forget{f}"):
         try:
             t = time.time()
-            rec = run_trojan_attack(cfl, malicious_id=f, poison_rate=0.5, target_label=0)
-            pm, plog, _, npois = poisoned_mimir(cfl, f, 0.5)
+            pr, ts = cfg.get("poison_rate", 0.5), cfg.get("trigger_size", 6)
+            rec = run_trojan_attack(cfl, malicious_id=f, poison_rate=pr, target_label=0, trigger_size=ts)
+            pm, plog, _, npois = poisoned_mimir(cfl, f, pr, trigger_size=ts)
             rec["proposed"] = {"n_poisoned": npois}
             ret = [c for c in pm["clients"] if c.id != f]
-            rec["proposed"]["before_unlearning"] = backdoor_eval_mimir(pm["model"], ret)
+            rec["proposed"]["before_unlearning"] = backdoor_eval_mimir(pm["model"], ret, trigger_size=ts)
             on = run_proposed(cfl, [f], epsilon=cfg["dp_epsilons"][-1], trained=pm, update_log=plog, scheme=None, make_proof=False)
-            rec["proposed"]["defense_on"] = {"rejected": on["rejected"], "report": on["defense_report"], **backdoor_eval_mimir(on["model"], ret)}
+            rec["proposed"]["defense_on"] = {"rejected": on["rejected"], "report": on["defense_report"], **backdoor_eval_mimir(on["model"], ret, trigger_size=ts)}
             off = run_proposed(cfl, [f], epsilon=cfg["dp_epsilons"][-1], trained=pm, update_log=plog, scheme=None, make_proof=False, defense_config=DefenseConfig(policy="off"))
-            rec["proposed"]["defense_off"] = {"rejected": off["rejected"], **backdoor_eval_mimir(off["model"], ret)}
+            rec["proposed"]["defense_off"] = {"rejected": off["rejected"], **backdoor_eval_mimir(off["model"], ret, trigger_size=ts)}
             b = rec["proposed"]["before_unlearning"]
             for tag, key in (("Proposed (defense on)", "defense_on"), ("Proposed (defense off)", "defense_off")):
                 r_ = rec["proposed"][key]

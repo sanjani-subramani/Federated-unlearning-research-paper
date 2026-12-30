@@ -173,7 +173,7 @@ def one_line(tag, d):
 
 
 # ------------------------------------------------------------------ poisoned-client scenario (backdoor / malicious request)
-def poisoned_mimir(cfg_fl, malicious_id, poison_rate=0.5, target_label=0, trigger_size=4, pedersen=False):
+def poisoned_mimir(cfg_fl, malicious_id, poison_rate=0.5, target_label=0, trigger_size=6, pedersen=False):
     from ..attacks.trojan import poison_dataset
     from ..proposed.framework import train_with_log
     world = build_world(cfg_fl)
@@ -184,6 +184,6 @@ def poisoned_mimir(cfg_fl, malicious_id, poison_rate=0.5, target_label=0, trigge
     return trained, log, scheme, int(len(idx))
 
 
-def backdoor_eval_mimir(model, clients, target_label=0, trigger_size=4):
+def backdoor_eval_mimir(model, clients, target_label=0, trigger_size=6):
     from ..attacks.trojan import _eval_mimir
     acc, sr = _eval_mimir(model, clients, target_label, trigger_size); return {"clean_acc": acc, "backdoor_sr": sr}

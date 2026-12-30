@@ -63,4 +63,14 @@ Author: Sanjani Subramani. Source: the Mimir paper (IEEE TMC vol. 24, no. 10, 20
 - L_att uses the **squared** L2 distance between the normalised attention maps. With the plain norm the gradient keeps unit length when student and teacher agree (their state at the start of unlearning), and unlearning destroyed the model.
 - **Descriptor as additive offset.** With attention alone the descriptor had no effect (512 scalar tokens give an almost uniform attention map). The prompt is now `P_base + attention output + d_i`, with `d_i` starting at zero. Measured on FEMNIST (50 clients, 80 rounds, E=2, lr 0.1, seed 42): pooled accuracy 0.822 with own descriptors, 0.271 with zeroed, 0.770 with swapped descriptors. A client that never took part is served the mean descriptor.
 - The phase-2 L2 penalty is applied on every mini-batch, which shrinks `P_base` and the attention weights to near zero, so the prompt is essentially the descriptor. Applying the penalty once per pass was tried and dropped: training at lr 0.2 became unstable.
-- **Open problem: unlearning does not work yet.** On the same run, forgetting client 0: forgotten-client accuracy 0.781 before, 0.671 after Mimir unlearning, against 0.808 for retraining; retained accuracy falls from 0.822 to 0.756. The result is farther from retraining than doing nothing. A likely reason is that the objective pulls the student's features toward those of the forgotten descriptor (Eq. 15); this has not been tested.
+- **Open problem: unlearning does not work yet.** Measured with `scripts/eval_forget_term.py` (50 clients, 80 rounds, E=2, lr 0.1, seed 42, forgotten clients 0, 1 and 2 one at a time; results in `results/forget_term/seed_42.json`). Distance to retrain is the absolute difference in accuracy on the forgotten client; means over the three clients:
+
+| Forgetting term L_F | Mimir: distance | Mimir: retained acc. | Proposed (eps=10): distance | Proposed: retained acc. |
+|---|---|---|---|---|
+| no unlearning | 0.027 | 0.823 | 0.027 | 0.823 |
+| kept (paper, Eq. 15) | 0.522 | 0.294 | 0.114 | 0.722 |
+| removed | 0.445 | 0.387 | 0.115 | 0.723 |
+| sign reversed | 0.771 | 0.009 | 0.114 | 0.721 |
+
+- The suspected cause (L_F pulling the student toward the forgotten client's features) is **not** supported: removing or reversing the term does not move either method toward retraining. No variant was adopted; the code keeps the paper's form (`forget_weight=1`).
+- Plain Mimir unlearning is **unstable**: with the term kept, retained accuracy is 0.756 for client 0 but 0.005 for client 1 and 0.121 for client 2 (the model is destroyed). Earlier runs only tried client 0. The clipped student gradients of the proposed method avoid this collapse, but its retained accuracy still falls by about 0.10. The cause of that drop was not isolated.

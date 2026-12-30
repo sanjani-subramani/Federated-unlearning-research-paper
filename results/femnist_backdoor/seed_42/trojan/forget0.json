@@ -1,0 +1,118 @@
+{
+ "rows": [
+  {
+   "method": "Retrain",
+   "clean_before": 0.7314487632508834,
+   "asr_before": 0.989010989010989,
+   "clean_after": 0.7491166077738516,
+   "asr_after": 0.014652014652014652
+  },
+  {
+   "method": "FedEraser",
+   "clean_before": 0.7314487632508834,
+   "asr_before": 0.989010989010989,
+   "clean_after": 0.6360424028268551,
+   "asr_after": 0.05128205128205128
+  },
+  {
+   "method": "Mimir",
+   "clean_before": 0.7243816254416962,
+   "asr_before": 0.5604395604395604,
+   "clean_after": 0.7314487632508834,
+   "asr_after": 0.5531135531135531
+  },
+  {
+   "method": "Proposed (defense on)",
+   "clean_before": 0.7243816254416962,
+   "asr_before": 0.5604395604395604,
+   "clean_after": 0.7243816254416962,
+   "asr_after": 0.5604395604395604,
+   "rejected": true
+  },
+  {
+   "method": "Proposed (defense off)",
+   "clean_before": 0.7243816254416962,
+   "asr_before": 0.5604395604395604,
+   "clean_after": 0.6360424028268551,
+   "asr_after": 0.5677655677655677,
+   "rejected": false
+  }
+ ],
+ "extra": {
+  "n_poisoned": 145,
+  "malicious_train_size": 290,
+  "clean_reference_fedavg": {
+   "clean_acc": 0.6925795053003534,
+   "asr": 0.02197802197802198
+  },
+  "clean_reference_mimir": {
+   "clean_acc": 0.7208480565371025,
+   "asr": 0.02197802197802198
+  }
+ },
+ "config": {
+  "dataset": "femnist",
+  "num_rounds": 10,
+  "num_clients": 5,
+  "frac_selected": 1.0,
+  "local_epochs": 3,
+  "lr": 0.2,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_seed42"
+ },
+ "poison_rate": 0.5,
+ "target_label": 0,
+ "trigger_size": 6,
+ "malicious_id": 0,
+ "proposed": {
+  "n_poisoned": 145,
+  "before_unlearning": {
+   "clean_acc": 0.7243816254416962,
+   "backdoor_sr": 0.5604395604395604
+  },
+  "defense_on": {
+   "rejected": true,
+   "report": {
+    "requests": {
+     "0": {
+      "flagged": true,
+      "score": 0.9,
+      "reason": "9/10 rounds flagged (norm check: 6, cosine check: 7); mean cos=0.318, mean norm/median=1.778; REJECT"
+     }
+    },
+    "rejected": true,
+    "warning": "unlearning request from client 0 rejected: 9/10 rounds flagged (norm check: 6, cosine check: 7); mean cos=0.318, mean norm/median=1.778; REJECT"
+   },
+   "clean_acc": 0.7243816254416962,
+   "backdoor_sr": 0.5604395604395604
+  },
+  "defense_off": {
+   "rejected": false,
+   "clean_acc": 0.6360424028268551,
+   "backdoor_sr": 0.5677655677655677
+  }
+ },
+ "forget_client": 0,
+ "runtime_s": 286.8859021663666,
+ "accuracy": {},
+ "attacks": {},
+ "method": "trojan",
+ "seed": 42,
+ "config_name": "femnist_backdoor",
+ "fl_config": {
+  "dataset": "femnist",
+  "num_rounds": 10,
+  "num_clients": 5,
+  "frac_selected": 1.0,
+  "local_epochs": 3,
+  "lr": 0.2,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_seed42"
+ }
+}

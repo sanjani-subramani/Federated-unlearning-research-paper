@@ -6,9 +6,9 @@ Author: Sanjani Subramani.
 Draft complete (`paper/main.tex`, compiles to 8 pages with IEEEtran). Full-scale results are **pending**: Section VI contains a CPU smoke test (5 FEMNIST clients, 10 rounds) and placeholders for Tables I-IV and the figures. The abstract and conclusion already say so.
 
 Known weak points of the current evidence (state these honestly, do not hide them):
-- **Blocker:** unlearning does not move the model towards retraining. On a 50-client local run, distance to retrain on the forgotten client is 0.027 before unlearning, 0.137 after Mimir unlearning and 0.151 after the proposed method (eps=10), with retained accuracy down from 0.822 to 0.756 and 0.724.
-- **Blocker:** no backdoor removal is shown for Mimir or the proposed method (5-client run: 0.040 before; 0.037 after Mimir, 0.059 after the proposed method with the defense off), and the backdoor is weak (under 1% with 50 clients).
-- Defense: 2 of 50 honest clients flagged and 4 of 4 poisoned clients detected on the 50-client runs (`scripts/eval_defense.py`; lowest detected score 0.64 against a cut-off of 0.6), but honest client 0 is rejected in the 5-client smoke test (score 0.70). Single seed, no adaptive attacker.
+- **Blocker:** unlearning does not move the model towards retraining. On a 50-client local run (mean of forgotten clients 0, 1, 2) distance to retrain is 0.027 before unlearning, 0.522 after Mimir unlearning and 0.114 after the proposed method (eps=10). Plain Mimir unlearning destroys the model for two of the three clients (retained accuracy 0.005 and 0.121). Removing or reversing the forgetting term does not help (`docs/MIMIR_SPECS.md`).
+- **Blocker:** with a working trigger (5 clients), retraining and FedEraser remove the backdoor (0.989 to 0.015 and 0.051), but Mimir unlearning and the proposed method do not (0.560 to 0.553 and 0.568), and on the personalized model the backdoor only reaches 0.560.
+- Defense: on the 50-client runs (`scripts/eval_defense.py`, `results/defense_eval/`) 2 of 50 honest clients are flagged and 3 of 4 poisoned clients are detected; client 3 is missed (score 0.45, cut-off 0.6) and is the one whose backdoor took most (26%). Honest client 0 is rejected in the 5-client smoke test (score 0.70). Single seed, no adaptive attacker.
 - DP noise at eps=10 lowered retained accuracy to 0.417 (0.481 for plain Mimir unlearning) in the smoke test.
 - The backdoor experiment is a poisoned-client backdoor, not the gradient-matched Trojan attack of Zhang et al.
 - The verification proves log integrity, not forgetting.
