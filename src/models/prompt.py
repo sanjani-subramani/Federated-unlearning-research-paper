@@ -3,6 +3,10 @@
 Interpretation (the paper's matrix sizes are loosely typed): each of the l feature dimensions is
 one scalar "token". The descriptor supplies the queries, the base prompt supplies keys and values,
 so the attention map is l x l and the output is one value per feature dimension.
+
+DEVIATION: that attention is nearly uniform for any descriptor, so on its own the descriptor had no effect on
+the prompt. The descriptor is therefore also added to the prompt as a private per-client offset:
+    P_i = P_base + attention_output(d_i, P_base) + d_i
 """
 import math
 import torch
@@ -28,12 +32,13 @@ class PromptGenerator(nn.Module):
         v = self.p_base.unsqueeze(1) @ self.w_v         # (l, l_v)
         attn = torch.softmax(q @ k.t() / math.sqrt(self.l_k), dim=-1)   # (l, l)
         delta = (attn @ v @ self.w_proj).squeeze(1)     # (l,)
-        return self.p_base + delta
+        return self.p_base + delta + descriptor
 
 
 def new_descriptor(feat_dim: int, seed: int) -> torch.Tensor:
-    g = torch.Generator().manual_seed(seed)
-    return 0.1 * torch.randn(feat_dim, generator=g)
+    """Zero start: no random per-client signal; a descriptor holds only what the client's training adds.
+    (`seed` is kept for the callers; nothing random is drawn.)"""
+    return torch.zeros(feat_dim)
 
 
 def refine_features(f: torch.Tensor, prompt: torch.Tensor) -> torch.Tensor:

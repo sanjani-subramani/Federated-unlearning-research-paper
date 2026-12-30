@@ -13,7 +13,7 @@ from src.attacks.fuia import run_fuia, FUIAConfig
 from src.attacks.mia import run_mia, run_paired_mia, MIAConfig
 from src.attacks.trojan import poison_dataset
 from src.proposed.framework import train_with_log, run_proposed
-from src.proposed.defense import detect_malicious
+from src.proposed.defense import detect_malicious, DefenseConfig
 from src.proposed.dp_unlearn import DPUnlearnConfig
 
 torch.set_num_threads(4); t00 = time.time(); OUT = "results/smoke_test_proposed"
@@ -42,10 +42,12 @@ clients = {c.id: c for c in trained["clients"]}; retained = [c for c in trained[
 R["mimir_trained_retained_acc"] = acc(trained["model"], retained)
 t = time.time(); base = run_mimir_unlearn(trained, [FORGET]); R["plain_mimir_unlearn_s"] = time.time() - t
 R["plain_mimir_unlearn_retained_acc"] = acc(base["model"], retained)
-prop = run_proposed(cfg, [FORGET], epsilon=EPS, trained=trained, update_log=log, scheme=scheme, dp_config=DPUnlearnConfig(seed=42))
+prop = run_proposed(cfg, [FORGET], epsilon=EPS, trained=trained, update_log=log, scheme=scheme, dp_config=DPUnlearnConfig(seed=42),
+                    defense_config=DefenseConfig(policy="off"))     # clean run: verdict recorded, not enforced
 R["proposed"] = {"rejected": prop["rejected"], "defense": prop["defense_report"], "eps_spent": prop["epsilon_spent"], "delta": prop["delta"],
                  "noise_multiplier": prop["dp"]["noise_multiplier"], "steps": prop["dp"]["steps_taken"], "timings_s": prop["timings_s"],
-                 "verification": prop["verification"], "retained_acc": acc(prop["model"], retained)}
+                 "verification": prop["verification"], "retained_acc": acc(prop["model"], retained),
+                 "flagged": prop["defense_report"]["requests"][FORGET]["flagged"]}
 for _m in (trained["model"], base["model"], prop["model"]):
     for _p in _m.parameters(): _p.requires_grad_(True)       # the attack differentiates through the models
 d_ret = retained[0].descriptor
@@ -81,6 +83,6 @@ print(f"1. DP unlearning : eps_spent={R['proposed']['eps_spent']:.3f} (target {E
 print(f"2. FUIA (diff-only, PSNR dB / SSIM): plain Mimir-unlearned {f(A['plain_mimir_unlearned']['psnr'])}/{f(A['plain_mimir_unlearned']['ssim'])} | proposed {f(A['proposed_unlearned']['psnr'])}/{f(A['proposed_unlearned']['ssim'])}")
 mi = lambda k: R["mia"][k]["classifier"]
 print("3. MIA classifier acc (client0 train vs held-out, n/class=%d): original %s | plain %s | proposed %s" % (R["mia"]["original"]["n_per_class"], *[f(mi(k)["accuracy"]) for k in ("original", "plain_mimir_unlearned", "proposed_unlearned")]))
-print(f"4. Verification proof: ok={R['proposed']['verification']['ok']} (clean request accepted: {not R['proposed']['rejected']}; client-0 score {R['proposed']['defense']['requests'][0]['score']:.2f})")
+print(f"4. Verification proof: ok={R['proposed']['verification']['ok']} (clean request would be accepted: {not R['proposed']['flagged']}; client-0 score {R['proposed']['defense']['requests'][0]['score']:.2f})")
 print(f"5. Poisoned client 0 (50% poison, 3 epochs): request rejected={R['poisoned']['rejected']}; scores by client { {c: round(v[0],2) for c, v in R['poisoned']['scores_all_clients'].items()} }")
 print(f"total {R['runtime_total_s']:.0f}s; results -> {OUT}/")

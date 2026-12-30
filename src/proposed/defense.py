@@ -2,7 +2,9 @@
 
 Per round the target client's update is compared with the other participants of that round:
   (a) norm check   : ||update|| > median + k * MAD of the participants' norms
-  (b) cosine check : cosine(update, mean of the OTHER participants' updates) < threshold
+  (b) cosine check : cosine(update, mean of the OTHER participants' updates) is more than `cos_drop` below the
+      median of that value over the round's participants. (A fixed cutoff flagged most honest clients on non-IID
+      data, because every client's cosine falls as training proceeds.)
 A client is rejected when the share of its rounds flagged by either check reaches `min_round_frac`.
 (Requiring more than one flagged round avoids rejecting an honest client for one noisy round.)
 """
@@ -16,8 +18,8 @@ from .dp_unlearn import dp_unlearn, DPUnlearnConfig
 @dataclass
 class DefenseConfig:
     k_mad: float = 3.0
-    cos_threshold: float = 0.1
-    min_round_frac: float = 0.5
+    cos_drop: float = 0.07
+    min_round_frac: float = 0.6
     min_participants: int = 3
     policy: str = "reject"       # "reject" or "sanitize"
     subspace_rank: int = 4
@@ -51,7 +53,7 @@ def detect_malicious(client_id, stored_updates, all_client_updates=None, config=
         norms = np.array([r["norm"][c] for c in r["selected"]])
         med = np.median(norms); mad = np.median(np.abs(norms - med)) + 1e-12
         f_norm = r["norm"][client_id] > med + cfg.k_mad * mad
-        f_cos = r["cos_mean"][client_id] < cfg.cos_threshold
+        f_cos = r["cos_mean"][client_id] < np.median([r["cos_mean"][c] for c in r["selected"]]) - cfg.cos_drop
         n_part += 1; n_norm += f_norm; n_cos += f_cos; n_any += (f_norm or f_cos)
         details.append({"norm": r["norm"][client_id], "median_norm": float(med), "mad": float(mad), "cos": r["cos_mean"][client_id]})
     if n_part == 0:

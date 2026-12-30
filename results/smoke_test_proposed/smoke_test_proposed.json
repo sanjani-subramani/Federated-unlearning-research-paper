@@ -13,17 +13,17 @@
     "tag": "_proposed"
   },
   "epsilon": 10.0,
-  "mimir_trained_retained_acc": 0.4911660777385159,
-  "plain_mimir_unlearn_s": 19.707634687423706,
-  "plain_mimir_unlearn_retained_acc": 0.4911660777385159,
+  "mimir_trained_retained_acc": 0.5053003533568905,
+  "plain_mimir_unlearn_s": 14.216262102127075,
+  "plain_mimir_unlearn_retained_acc": 0.48056537102473496,
   "proposed": {
     "rejected": false,
     "defense": {
       "requests": {
         "0": {
-          "flagged": false,
-          "score": 0.3,
-          "reason": "3/10 rounds flagged (norm check: 3, cosine check: 0); mean cos=0.578, mean norm/median=1.450; accept"
+          "flagged": true,
+          "score": 0.7,
+          "reason": "7/10 rounds flagged (norm check: 4, cosine check: 4); mean cos=0.575, mean norm/median=1.372; REJECT"
         }
       },
       "rejected": false,
@@ -34,10 +34,10 @@
     "noise_multiplier": 5.887186927537326,
     "steps": 120,
     "timings_s": {
-      "defense_plus_unlearn": 31.567304134368896,
-      "dp_unlearn_only": 31.532447814941406,
-      "proof_gen": 0.042365312576293945,
-      "proof_verify": 0.12479019165039062
+      "defense_plus_unlearn": 22.515580415725708,
+      "dp_unlearn_only": 22.513585805892944,
+      "proof_gen": 0.03556632995605469,
+      "proof_verify": 0.11096954345703125
     },
     "verification": {
       "ok": true,
@@ -51,108 +51,109 @@
       "model_changed": true,
       "pedersen_homomorphic_check": true
     },
-    "retained_acc": 0.4098939929328622
+    "retained_acc": 0.4169611307420495,
+    "flagged": true
   },
   "fuia_diff_only": {
     "plain_mimir_unlearned": {
       "final_cos": [
-        0.02017803303897381
+        0.1470055729150772
       ],
-      "mse": 0.3085242211818695,
-      "psnr": 5.107107353172548,
-      "ssim": -0.022748656570911407
+      "mse": 0.3579193353652954,
+      "psnr": 4.462148397054603,
+      "ssim": 0.028219493106007576
     },
     "proposed_unlearned": {
       "final_cos": [
-        0.011936203576624393
+        0.01284486148506403
       ],
-      "mse": 0.19341176748275757,
-      "psnr": 7.135171062749549,
-      "ssim": 0.06589888781309128
+      "mse": 0.1876295655965805,
+      "psnr": 7.266987269177477,
+      "ssim": 0.018213029950857162
     }
   },
   "mia": {
     "original": {
       "threshold": {
-        "accuracy": 0.4931506849315068,
-        "auc": 0.4857357357357358,
-        "precision": 0.48484848484848486,
-        "recall": 0.4444444444444444,
-        "oracle_best_accuracy": 0.541095890410959,
+        "accuracy": 0.4246575342465753,
+        "auc": 0.4436936936936937,
+        "precision": 0.425,
+        "recall": 0.4722222222222222,
+        "oracle_best_accuracy": 0.5273972602739726,
         "n_test": 73
       },
       "classifier": {
-        "accuracy": 0.4931506849315068,
-        "auc": 0.5427927927927928,
-        "precision": 0.4838709677419355,
-        "recall": 0.4166666666666667,
+        "accuracy": 0.5342465753424658,
+        "auc": 0.5330330330330331,
+        "precision": 0.53125,
+        "recall": 0.4722222222222222,
         "n_test": 73,
-        "mean_member_prob_on_members": 0.49881303310394287,
-        "priaa": 0.001186966896057129
+        "mean_member_prob_on_members": 0.4995981454849243,
+        "priaa": 0.0004018545150756836
       },
       "n_per_class": 73
     },
     "plain_mimir_unlearned": {
       "threshold": {
-        "accuracy": 0.4931506849315068,
-        "auc": 0.4857357357357358,
-        "precision": 0.48484848484848486,
-        "recall": 0.4444444444444444,
-        "oracle_best_accuracy": 0.541095890410959,
+        "accuracy": 0.3972602739726027,
+        "auc": 0.4399399399399399,
+        "precision": 0.39473684210526316,
+        "recall": 0.4166666666666667,
+        "oracle_best_accuracy": 0.5273972602739726,
         "n_test": 73
       },
       "classifier": {
-        "accuracy": 0.4931506849315068,
-        "auc": 0.5427927927927928,
-        "precision": 0.4838709677419355,
-        "recall": 0.4166666666666667,
+        "accuracy": 0.547945205479452,
+        "auc": 0.5285285285285285,
+        "precision": 0.5428571428571428,
+        "recall": 0.5277777777777778,
         "n_test": 73,
-        "mean_member_prob_on_members": 0.49881303310394287,
-        "priaa": 0.001186966896057129
+        "mean_member_prob_on_members": 0.5021834373474121,
+        "priaa": 0.0021834373474121094
       },
       "n_per_class": 73
     },
     "proposed_unlearned": {
       "threshold": {
-        "accuracy": 0.5068493150684932,
-        "auc": 0.5202702702702703,
-        "precision": 0.5,
-        "recall": 0.4444444444444444,
-        "oracle_best_accuracy": 0.547945205479452,
+        "accuracy": 0.4794520547945205,
+        "auc": 0.484984984984985,
+        "precision": 0.47619047619047616,
+        "recall": 0.5555555555555556,
+        "oracle_best_accuracy": 0.5342465753424658,
         "n_test": 73
       },
       "classifier": {
-        "accuracy": 0.4794520547945205,
-        "auc": 0.5202702702702703,
-        "precision": 0.4722222222222222,
-        "recall": 0.4722222222222222,
+        "accuracy": 0.4931506849315068,
+        "auc": 0.493993993993994,
+        "precision": 0.4864864864864865,
+        "recall": 0.5,
         "n_test": 73,
-        "mean_member_prob_on_members": 0.5107990503311157,
-        "priaa": 0.010799050331115723
+        "mean_member_prob_on_members": 0.506650984287262,
+        "priaa": 0.006650984287261963
       },
       "n_per_class": 73
     }
   },
   "clean_detection_all_clients": {
     "0": [
-      0.3,
-      "3/10 rounds flagged (norm check: 3, cosine check: 0); mean cos=0.578, mean norm/median=1.450; accept"
+      0.7,
+      "7/10 rounds flagged (norm check: 4, cosine check: 4); mean cos=0.575, mean norm/median=1.372; REJECT"
     ],
     "1": [
       0.0,
-      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.674, mean norm/median=0.802; accept"
+      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.642, mean norm/median=0.821; accept"
     ],
     "2": [
       0.0,
-      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.703, mean norm/median=1.000; accept"
+      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.680, mean norm/median=0.996; accept"
     ],
     "3": [
       0.0,
-      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.699, mean norm/median=1.091; accept"
+      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.675, mean norm/median=1.082; accept"
     ],
     "4": [
       0.0,
-      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.683, mean norm/median=0.857; accept"
+      "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.661, mean norm/median=0.851; accept"
     ]
   },
   "poisoned": {
@@ -162,36 +163,36 @@
       "requests": {
         "0": {
           "flagged": true,
-          "score": 0.7,
-          "reason": "7/10 rounds flagged (norm check: 7, cosine check: 4); mean cos=0.311, mean norm/median=1.682; REJECT"
+          "score": 0.9,
+          "reason": "9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
         }
       },
       "rejected": true,
-      "warning": "unlearning request from client 0 rejected: 7/10 rounds flagged (norm check: 7, cosine check: 4); mean cos=0.311, mean norm/median=1.682; REJECT"
+      "warning": "unlearning request from client 0 rejected: 9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
     },
     "scores_all_clients": {
       "0": [
-        0.7,
-        "7/10 rounds flagged (norm check: 7, cosine check: 4); mean cos=0.311, mean norm/median=1.682; REJECT"
+        0.9,
+        "9/10 rounds flagged (norm check: 5, cosine check: 8); mean cos=0.340, mean norm/median=1.665; REJECT"
       ],
       "1": [
-        0.1,
-        "1/10 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.484, mean norm/median=0.884; accept"
+        0.0,
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.490, mean norm/median=0.879; accept"
       ],
       "2": [
-        0.2,
-        "2/10 rounds flagged (norm check: 0, cosine check: 2); mean cos=0.501, mean norm/median=0.996; accept"
+        0.0,
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.508, mean norm/median=0.983; accept"
       ],
       "3": [
-        0.2,
-        "2/10 rounds flagged (norm check: 0, cosine check: 2); mean cos=0.492, mean norm/median=1.008; accept"
+        0.0,
+        "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.510, mean norm/median=1.005; accept"
       ],
       "4": [
         0.1,
-        "1/10 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.480, mean norm/median=1.016; accept"
+        "1/10 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.494, mean norm/median=0.981; accept"
       ]
     },
     "model_returned_is_original": true
   },
-  "runtime_total_s": 109.27635264396667
+  "runtime_total_s": 77.13578939437866
 }

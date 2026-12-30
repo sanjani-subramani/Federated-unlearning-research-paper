@@ -17,8 +17,8 @@ ap.add_argument("--tables", default=None); ap.add_argument("--figures", default=
 a = ap.parse_args()
 TAB = a.tables or os.path.join(a.results, "tables"); FIG = a.figures or os.path.join(a.results, "figures")
 os.makedirs(TAB, exist_ok=True); os.makedirs(FIG, exist_ok=True)
-COL = {"Retrain": "#4c78a8", "FedEraser": "#f58518", "Mimir": "#54a24b", "Proposed": "#b279a2"}
-NAMES = {"retrain": "Retrain", "federaser": "FedEraser", "mimir": "Mimir"}
+COL = {"Retrain": "#4c78a8", "Mimir retrain": "#72b7b2", "FedEraser": "#f58518", "Mimir": "#54a24b", "Proposed": "#b279a2"}
+NAMES = {"retrain": "Retrain", "federaser": "FedEraser", "mimir_retrain": "Mimir retrain", "mimir": "Mimir"}
 
 
 def tex(s): return str(s).replace("_", r"\_").replace("%", r"\%").replace("&", r"\&")
@@ -65,7 +65,7 @@ def plain_label(key):
     m, e = key
     return f"Proposed (eps={e:g})" if m == "proposed" else NAMES.get(m, m)
 def order(keys):
-    o = {"retrain": 0, "federaser": 1, "mimir": 2, "proposed": 3}
+    o = {"retrain": 0, "federaser": 1, "mimir_retrain": 2, "mimir": 3, "proposed": 4}
     return sorted([k for k in keys if k[0] in o], key=lambda k: (o[k[0]], k[1] or 0))
 
 
@@ -88,11 +88,25 @@ def run_one(cfg_name):
     cfg_dir = os.path.join(a.results, cfg_name); rows = collect(cfg_dir); keys = order(rows)
     if not keys: print(f"[{cfg_name}] no results found, skipped"); return
     seeds = sorted({s for k in keys for s in rows[k]}); ns = f"{len(seeds)} seed(s)"
-    # ---- Table 1: accuracy
-    body = [[label(k), ms(per_seed(rows[k], lambda r: dig(r, "accuracy", "acc_remaining"))), ms(per_seed(rows[k], lambda r: dig(r, "accuracy", "acc_forgotten"))),
-             ms(per_seed(rows[k], lambda r: dig(r, "accuracy", "acc_all_clients")))] for k in keys]
-    write_table(f"table1_accuracy_{cfg_name}", ["Method", "Acc. remaining", "Acc. forgotten", "Acc. all clients"], body,
-                f"Accuracy after unlearning on {tex(cfg_name)} (mean $\\pm$ std over {ns}).")
+    # ---- Table 1: accuracy and distance to retraining (smaller = closer to a model that never saw the client)
+    def refs(method):
+        return {(s_, r["forget_client"]): r["accuracy"]["acc_forgotten"] for s_, recs in rows.get((method, None), {}).items() for r in recs}
+    R1, R2 = refs("retrain"), refs("mimir_retrain")
+    def dist(k, ref):
+        out = []
+        for s_, recs in rows[k].items():
+            v = [abs(r["accuracy"]["acc_forgotten"] - ref[(s_, r["forget_client"])]) for r in recs if (s_, r["forget_client"]) in ref]
+            out.append(mean_of(v))
+        return out
+    def acc_cells(k, field): return [ms(per_seed(rows[k], lambda r: dig(r, field, f))) for f in ("acc_remaining", "acc_forgotten")]
+    body = []
+    for method, name in (("retrain", "FedAvg, before unlearning"), ("mimir", "Mimir, before unlearning")):
+        if (method, None) in rows:
+            body.append([name] + acc_cells((method, None), "accuracy_before") + ["--", "--"])
+    body += [[label(k)] + acc_cells(k, "accuracy") + [ms(dist(k, R1)), ms(dist(k, R2))] for k in keys]
+    write_table(f"table1_accuracy_{cfg_name}", ["Method", "Acc. remaining", "Acc. forgotten", "Dist. to retrain", "Dist. to Mimir retrain"], body,
+                f"Accuracy after unlearning on {tex(cfg_name)} (mean $\\pm$ std over {ns}). Distance is $|$forgotten-client accuracy $-$ that of the retrained model$|$; "
+                "personalized methods should be compared with Mimir retrain.")
     # ---- Table 2: attacks
     def mia(k, f): return per_seed(rows[k], lambda r: dig(r, "attacks", "mia", "paired", f))
     def mia1(k, f): return per_seed(rows[k], lambda r: dig(r, "attacks", "mia", "single_after", "classifier", f))
@@ -103,16 +117,14 @@ def run_one(cfg_name):
                 f"Privacy attacks against the unlearned models on {tex(cfg_name)} (mean $\\pm$ std over {ns}). Lower MIA accuracy (towards 0.5) and lower FUIA PSNR/SSIM mean less leakage.")
     if tr:
         meths = {}
-        for seed, recs in tr.items():
+        for recs in tr.values():
             for r in recs:
-                for row in r.get("rows", []): meths.setdefault(row["method"], []).append(row.get("asr_after"))
-                p = r.get("proposed", {})
-                if p:
-                    meths.setdefault("Proposed (defense on)", []).append(dig(p, "defense_on", "backdoor_sr"))
-                    meths.setdefault("Proposed (defense off)", []).append(dig(p, "defense_off", "backdoor_sr"))
-        body = [[tex(m), ms(v)] for m, v in meths.items()]
-        write_table(f"table2b_backdoor_{cfg_name}", ["Method", "Backdoor success after unlearning"], body,
-                    f"Backdoor persistence (poisoned forgotten client) on {tex(cfg_name)}; pooled over seeds and forget clients (mean $\\pm$ std over those runs).")
+                for row in r.get("rows", []): meths.setdefault(row["method"], []).append(row)
+        cols = ("asr_before", "asr_after", "clean_before", "clean_after")
+        body = [[tex(m)] + [ms([x.get(c) for x in v]) for c in cols] for m, v in meths.items()]
+        write_table(f"table2b_backdoor_{cfg_name}", ["Method", "Backdoor before", "Backdoor after", "Clean acc. before", "Clean acc. after"], body,
+                    f"Backdoor success rate and clean accuracy on the retained clients before and after unlearning the poisoned client on {tex(cfg_name)} "
+                    "(mean $\\pm$ std over seeds and forget clients).")
     # ---- Table 3: ablations
     abl = {}
     for fp in sorted(glob.glob(os.path.join(cfg_dir, "ablations", "*.json"))):

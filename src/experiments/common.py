@@ -80,7 +80,7 @@ def run_fedavg_stub(cfg_fl, world):
 
 
 def get_mimir(cfg_fl, world, ck, pedersen=True):
-    path = os.path.join(ck, "mimir.pt")
+    path = os.path.join(ck, "mimir_v2.pt")      # v2: descriptor enters the prompt additively
     if os.path.exists(path):
         d = torch.load(path, map_location="cpu", weights_only=False)
         clients, gtest, info = world
@@ -160,10 +160,12 @@ def run_attack_suite(attacks, before, after, forget_client, fedavg_updates=None,
 
 def one_line(tag, d):
     a = d.get("accuracy", {}); at = d.get("attacks", {})
+    dist = d.get("distance_to_retrain"); dm = d.get("distance_to_mimir_retrain")
     m = at.get("mia", {}).get("paired", {}) if isinstance(at.get("mia"), dict) else {}
     fu = at.get("fuia", {}) if isinstance(at.get("fuia"), dict) else {}
     g = lambda v: "n/a" if v is None else f"{v:.4f}"
     return (f"{tag}: acc_rem={g(a.get('acc_remaining'))} acc_forgot={g(a.get('acc_forgotten'))} "
+            f"dist_retrain={g(dist) if dist is not None else 'n/a'} dist_mimir_retrain={g(dm) if dm is not None else 'n/a'} "
             f"time={d.get('runtime_s', float('nan')):.1f}s mia_paired_acc={g(m.get('accuracy'))} fuia_psnr={g(fu.get('psnr'))}"
             + (f" eps_spent={d['dp']['epsilon_spent']:.3f}" if d.get("dp") else "")
             + (" defense=WOULD_REJECT" if d.get("defense_flagged") else "")
