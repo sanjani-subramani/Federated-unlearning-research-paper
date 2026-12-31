@@ -34,7 +34,7 @@ The forgotten clients have 56 to 79 test images, so distances near 0.02 are one 
 
 ## Findings
 
-- **The method works only without meaningful DP.** Clipping alone, or negligible noise, keeps utility and removes the backdoor. At eps = 10 the model is destroyed. The noise is added to about 1.6 million parameters and averaged over only about 5 clients per round, so it is far larger than the clipped signal. A meaningful budget would need a much larger cohort per round, or a mechanism that noises far fewer values.
+- **The method works only without meaningful DP.** Clipping alone, or negligible noise, keeps utility and removes the backdoor. At eps = 10 the model is destroyed. The noise is added to 608,702 parameters (an earlier version of this note wrongly said about 1.6 million) and averaged over only about 5 clients per round, so it is far larger than the clipped signal. A meaningful budget would need a much larger cohort per round, or a mechanism that noises far fewer values.
 - **No privacy benefit against FUIA is shown.** PSNR with noise is at most about 1.8 dB lower than without, in runs where the noise also changes the model; PSNR of all usable runs is in the same low range.
 - **Clip bound.** C = 1 (first attempt) lost too much accuracy (clipping only: 0.498 clean, 0.073 backdoor; `backdoor_seed42_clip1.json`). C = 10 was chosen after seeing that result, on the same setup.
 - **Defense.** The poisoned request is rejected (score 1.0, no other client flagged). Among 50 honest clients one is flagged (client 33) and requests from clients 0, 1, 2 are accepted. A rejected request leaves the backdoor in the model: the defense blocks the request, it does not clean the model.
@@ -43,4 +43,4 @@ The forgotten clients have 56 to 79 test images, so distances near 0.02 are one 
 ## Not done
 
 - Ablations in `scripts/run_ablation.py`, except "DP only", still use the Mimir base.
-- One seed, one dataset, no GPU run. The paper still describes the Mimir-based method.
+- One seed, one dataset, no GPU run. The paper now presents these results (FedEraser base; Mimir as a hard case). Defense detection on FedAvg logs is in `results/defense_eval/seed_42_fedavg.json`, tamper tests in `results/verification/seed_42.json`.

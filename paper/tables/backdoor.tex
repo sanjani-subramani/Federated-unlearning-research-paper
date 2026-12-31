@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Backdoor removal (FEMNIST, 5 clients, client~0 poisoned and forgotten, seed 42, CPU; single run). ASR: share of triggered test images of the retained clients classified as the target. Dist.: absolute difference from Retrain in accuracy on the forgotten client's test data. PSNR: FUIA with the parameter difference only, mean of 5 images.}
+\label{tab:backdoor}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & ASR & Clean acc. & Dist. & PSNR \\
+\midrule
+No unlearning & 0.989 & 0.731 & 0.027 & -- \\
+Retrain & 0.015 & 0.749 & 0.000 & 7.64 \\
+FedEraser & 0.051 & 0.636 & 0.247 & 7.15 \\
+Proposed base, no noise & 0.040 & 0.668 & 0.123 & 8.22 \\
+\midrule
+Mimir, no unlearning & 0.560 & 0.724 & -- & -- \\
+Mimir unlearning & 0.553 & 0.731 & -- & -- \\
+DP distillation on Mimir & 0.568 & 0.636 & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,25 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Verifier outcome on an honest proof and on manipulated cases (FedAvg log, 5 clients, 3 rounds, seed 42).}
+\label{tab:verify}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lc}
+\toprule
+Case & Verifier \\
+\midrule
+Honest proof & accepted \\
+\midrule
+Update digest changed in log & rejected \\
+Commitment changed in log & rejected \\
+Round removed from log & rejected \\
+Forgotten client put in aggregate & rejected \\
+Claimed aggregate altered & rejected \\
+Model hash altered in proof & rejected \\
+Released model swapped & rejected \\
+\midrule
+No unlearning: perturbed original released & accepted \\
+Log rewritten before head is published & accepted \\
+\bottomrule
+\end{tabular}
+\end{table}

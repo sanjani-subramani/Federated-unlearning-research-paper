@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Honest forget requests (FEMNIST, 50 clients, 80 rounds, seed 42, CPU): means over forgetting clients 0, 1 and 2 one at a time. The two blocks use different model architectures, each with its own retraining reference.}
+\label{tab:honest}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Model & Retained acc. & Per client 0/1/2 & Dist. & PSNR \\
+\midrule
+No unlearning & 0.818 & 0.82/0.82/0.82 & 0.019 & -- \\
+FedEraser & 0.821 & 0.82/0.82/0.82 & 0.033 & 9.92 \\
+Proposed base, no noise & 0.824 & 0.82/0.83/0.82 & 0.018 & 9.67 \\
+\midrule
+Mimir, no unlearning & 0.823 & 0.82/0.82/0.82 & 0.027 & -- \\
+Mimir unlearning & 0.294 & 0.76/0.01/0.12 & 0.522 & -- \\
+DP distillation on Mimir & 0.722 & 0.72/0.72/0.72 & 0.114 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

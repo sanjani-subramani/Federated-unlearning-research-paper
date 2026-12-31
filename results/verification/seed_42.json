@@ -1,0 +1,92 @@
+{
+ "seed": 42,
+ "fl_config": {
+  "dataset": "femnist",
+  "num_rounds": 3,
+  "num_clients": 5,
+  "frac_selected": 1.0,
+  "local_epochs": 1,
+  "lr": 0.2,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_verify"
+ },
+ "honest_proof": {
+  "accepted": true,
+  "checks": {
+   "rounds_match": true,
+   "chain_full": true,
+   "chain_retained": true,
+   "forgotten_excluded_from_reference": true,
+   "proof_hash": true,
+   "model_after_matches": true,
+   "model_before_matches": true,
+   "model_changed": true,
+   "pedersen_homomorphic_check": true
+  }
+ },
+ "tampered": {
+  "changed_update_digest": {
+   "accepted": false,
+   "failed_checks": [
+    "chain_full",
+    "chain_retained"
+   ]
+  },
+  "changed_commitment": {
+   "accepted": false,
+   "failed_checks": [
+    "pedersen_homomorphic_check"
+   ]
+  },
+  "dropped_round": {
+   "accepted": false,
+   "failed_checks": [
+    "rounds_match",
+    "chain_full",
+    "chain_retained"
+   ]
+  },
+  "forgotten_client_in_aggregate": {
+   "accepted": false,
+   "failed_checks": [
+    "pedersen_homomorphic_check"
+   ]
+  },
+  "wrong_aggregate": {
+   "accepted": false,
+   "failed_checks": [
+    "pedersen_homomorphic_check"
+   ]
+  },
+  "changed_model_hash": {
+   "accepted": false,
+   "failed_checks": [
+    "model_after_matches"
+   ]
+  },
+  "swapped_model": {
+   "accepted": false,
+   "failed_checks": [
+    "model_after_matches"
+   ]
+  }
+ },
+ "not_caught": {
+  "no_unlearning_perturbed_original": {
+   "accepted": true,
+   "failed_checks": []
+  },
+  "log_rewritten_before_publication": {
+   "accepted": true,
+   "failed_checks": []
+  }
+ },
+ "timings_s": {
+  "train_with_log": 15.770105123519897,
+  "proof_generation": 0.018001556396484375,
+  "proof_verification": 0.055997371673583984
+ }
+}

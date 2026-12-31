@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Request screen on poisoned requesters (FEMNIST, 50 clients, 80 rounds, seed 42). Score: share of participated rounds flagged; rejected at $\geq0.6$. Honest run without poisoning: 1/50 honest clients flagged on FedAvg logs and 2/50 on Mimir logs. The thresholds were chosen on Mimir-log runs with clients 0 and 1.}
+\label{tab:defense}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccccc}
+\toprule
+ & \multicolumn{4}{c}{FedAvg logs (proposed)} & \multicolumn{2}{c}{Mimir logs} \\ 
+Poisoned & Score & Rejected & Honest flagged & ASR & Score & Rejected \\
+\midrule
+0 & 0.57 & no & 1/49 & 0.060 & 0.71 & yes \\
+1 & 0.82 & yes & 1/49 & 0.065 & 0.64 & yes \\
+2 & 0.67 & yes & 1/49 & 0.030 & 0.67 & yes \\
+3 & 0.64 & yes & 1/49 & 0.712 & 0.45 & no \\
+\bottomrule
+\end{tabular}
+\end{table}
