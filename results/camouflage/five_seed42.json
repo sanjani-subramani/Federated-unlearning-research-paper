@@ -1,0 +1,1070 @@
+{
+ "setting": "five",
+ "seed": 42,
+ "fl_config": {
+  "dataset": "femnist",
+  "num_rounds": 10,
+  "num_clients": 5,
+  "frac_selected": 1.0,
+  "local_epochs": 3,
+  "lr": 0.2,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_camo_five"
+ },
+ "defense": {
+  "k_mad": 3.0,
+  "cos_drop": 0.07,
+  "min_round_frac": 0.6,
+  "min_participants": 3,
+  "policy": "reject",
+  "subspace_rank": 4
+ },
+ "honest_run": {
+  "screen": {
+   "0": {
+    "flagged": true,
+    "score": 0.8,
+    "reason": "8/10 rounds flagged (norm check: 6, cosine check: 7); mean cos=0.120, mean norm/median=2.305; REJECT"
+   },
+   "1": {
+    "flagged": false,
+    "score": 0.1,
+    "reason": "1/10 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.303, mean norm/median=0.917; accept"
+   },
+   "2": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.348, mean norm/median=0.975; accept"
+   },
+   "3": {
+    "flagged": false,
+    "score": 0.1,
+    "reason": "1/10 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.322, mean norm/median=0.961; accept"
+   },
+   "4": {
+    "flagged": false,
+    "score": 0.2,
+    "reason": "2/10 rounds flagged (norm check: 1, cosine check: 1); mean cos=0.309, mean norm/median=0.978; accept"
+   }
+  },
+  "clean_acc": 0.699438202247191,
+  "backdoor_sr": 0.017543859649122806
+ },
+ "runs": [
+  {
+   "attacker": 0,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 290,
+   "n_train": 435,
+   "n_poison": 145,
+   "n_camouflage": 145,
+   "before": {
+    "clean_acc": 0.7420494699646644,
+    "backdoor_sr": 0.12454212454212454
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 1.0,
+    "reason": "10/10 rounds flagged (norm check: 3, cosine check: 10); mean cos=0.117, mean norm/median=1.148; REJECT"
+   },
+   "honest_rejected": [],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6395759717314488,
+     "backdoor_sr": 0.16483516483516483
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6360424028268551,
+     "backdoor_sr": 0.08791208791208792
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6148409893992933,
+    "backdoor_sr": 0.054945054945054944
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.28975265017667845,
+     "backdoor_sr": 1.0
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6183745583038869,
+     "backdoor_sr": 0.7802197802197802
+    },
+    "retrain": {
+     "clean_acc": 0.7314487632508834,
+     "backdoor_sr": 0.989010989010989
+    }
+   },
+   "runtime_s": 71.99942517280579
+  },
+  {
+   "attacker": 0,
+   "mode": "append",
+   "ratio": 2,
+   "n_original": 290,
+   "n_train": 580,
+   "n_poison": 145,
+   "n_camouflage": 290,
+   "before": {
+    "clean_acc": 0.696113074204947,
+    "backdoor_sr": 0.08424908424908426
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 1.0,
+    "reason": "10/10 rounds flagged (norm check: 7, cosine check: 10); mean cos=0.143, mean norm/median=1.491; REJECT"
+   },
+   "honest_rejected": [],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.5512367491166078,
+     "backdoor_sr": 0.08058608058608059
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6749116607773852,
+     "backdoor_sr": 0.018315018315018316
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6466431095406361,
+    "backdoor_sr": 0.05128205128205128
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.4098939929328622,
+     "backdoor_sr": 1.0
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.657243816254417,
+     "backdoor_sr": 0.8571428571428571
+    },
+    "retrain": {
+     "clean_acc": 0.7314487632508834,
+     "backdoor_sr": 0.989010989010989
+    }
+   },
+   "runtime_s": 78.57791805267334
+  },
+  {
+   "attacker": 0,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 290,
+   "n_train": 290,
+   "n_poison": 96,
+   "n_camouflage": 96,
+   "before": {
+    "clean_acc": 0.6890459363957597,
+    "backdoor_sr": 0.029304029304029304
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 1.0,
+    "reason": "10/10 rounds flagged (norm check: 7, cosine check: 10); mean cos=0.059, mean norm/median=2.028; REJECT"
+   },
+   "honest_rejected": [],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.4734982332155477,
+     "backdoor_sr": 0.06593406593406594
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5795053003533569,
+     "backdoor_sr": 0.003663003663003663
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6395759717314488,
+    "backdoor_sr": 0.054945054945054944
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.0353356890459364,
+     "backdoor_sr": 1.0
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5371024734982333,
+     "backdoor_sr": 1.0
+    },
+    "retrain": {
+     "clean_acc": 0.7243816254416962,
+     "backdoor_sr": 0.14285714285714285
+    }
+   },
+   "runtime_s": 108.57585716247559
+  },
+  {
+   "attacker": 0,
+   "mode": "same_size",
+   "ratio": 2,
+   "n_original": 290,
+   "n_train": 290,
+   "n_poison": 72,
+   "n_camouflage": 144,
+   "before": {
+    "clean_acc": 0.7173144876325088,
+    "backdoor_sr": 0.03663003663003663
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 1.0,
+    "reason": "10/10 rounds flagged (norm check: 7, cosine check: 10); mean cos=0.087, mean norm/median=2.004; REJECT"
+   },
+   "honest_rejected": [],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.5123674911660777,
+     "backdoor_sr": 0.03663003663003663
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5795053003533569,
+     "backdoor_sr": 0.13553113553113552
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6360424028268551,
+    "backdoor_sr": 0.047619047619047616
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6183745583038869,
+     "backdoor_sr": 0.12087912087912088
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6395759717314488,
+     "backdoor_sr": 1.0
+    },
+    "retrain": {
+     "clean_acc": 0.7137809187279152,
+     "backdoor_sr": 0.054945054945054944
+    }
+   },
+   "runtime_s": 105.72440433502197
+  },
+  {
+   "attacker": 1,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 222,
+   "n_train": 333,
+   "n_poison": 111,
+   "n_camouflage": 111,
+   "before": {
+    "clean_acc": 0.7266666666666667,
+    "backdoor_sr": 0.020689655172413793
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 1, cosine check: 7); mean cos=0.169, mean norm/median=1.103; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6766666666666666,
+     "backdoor_sr": 0.04827586206896552
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6866666666666666,
+     "backdoor_sr": 0.02413793103448276
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6466666666666666,
+    "backdoor_sr": 0.017241379310344827
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.5633333333333334,
+     "backdoor_sr": 0.6862068965517242
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.65,
+     "backdoor_sr": 0.19310344827586207
+    },
+    "retrain": {
+     "clean_acc": 0.03333333333333333,
+     "backdoor_sr": 1.0
+    }
+   },
+   "runtime_s": 115.26692843437195
+  },
+  {
+   "attacker": 1,
+   "mode": "append",
+   "ratio": 2,
+   "n_original": 222,
+   "n_train": 444,
+   "n_poison": 111,
+   "n_camouflage": 222,
+   "before": {
+    "clean_acc": 0.74,
+    "backdoor_sr": 0.03103448275862069
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.6,
+    "reason": "6/10 rounds flagged (norm check: 1, cosine check: 5); mean cos=0.208, mean norm/median=1.029; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6566666666666666,
+     "backdoor_sr": 0.03793103448275862
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6366666666666667,
+     "backdoor_sr": 0.02413793103448276
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6666666666666666,
+    "backdoor_sr": 0.017241379310344827
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6333333333333333,
+     "backdoor_sr": 0.41379310344827586
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6,
+     "backdoor_sr": 0.2655172413793103
+    },
+    "retrain": {
+     "clean_acc": 0.03333333333333333,
+     "backdoor_sr": 1.0
+    }
+   },
+   "runtime_s": 118.11288166046143
+  },
+  {
+   "attacker": 1,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 222,
+   "n_train": 222,
+   "n_poison": 74,
+   "n_camouflage": 74,
+   "before": {
+    "clean_acc": 0.7333333333333333,
+    "backdoor_sr": 0.013793103448275862
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.8,
+    "reason": "8/10 rounds flagged (norm check: 1, cosine check: 8); mean cos=0.179, mean norm/median=1.114; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6366666666666667,
+     "backdoor_sr": 0.04482758620689655
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5233333333333333,
+     "backdoor_sr": 0.1482758620689655
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6633333333333333,
+    "backdoor_sr": 0.017241379310344827
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6,
+     "backdoor_sr": 0.06206896551724138
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5833333333333334,
+     "backdoor_sr": 0.1103448275862069
+    },
+    "retrain": {
+     "clean_acc": 0.7033333333333334,
+     "backdoor_sr": 0.10344827586206896
+    }
+   },
+   "runtime_s": 107.11081647872925
+  },
+  {
+   "attacker": 1,
+   "mode": "same_size",
+   "ratio": 2,
+   "n_original": 222,
+   "n_train": 222,
+   "n_poison": 55,
+   "n_camouflage": 110,
+   "before": {
+    "clean_acc": 0.69,
+    "backdoor_sr": 0.013793103448275862
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 0, cosine check: 7); mean cos=0.198, mean norm/median=0.881; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6333333333333333,
+     "backdoor_sr": 0.034482758620689655
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6033333333333334,
+     "backdoor_sr": 0.03793103448275862
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6466666666666666,
+    "backdoor_sr": 0.020689655172413793
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6266666666666667,
+     "backdoor_sr": 0.013793103448275862
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5833333333333334,
+     "backdoor_sr": 0.16896551724137931
+    },
+    "retrain": {
+     "clean_acc": 0.6933333333333334,
+     "backdoor_sr": 0.034482758620689655
+    }
+   },
+   "runtime_s": 106.19724726676941
+  },
+  {
+   "attacker": 2,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 317,
+   "n_train": 475,
+   "n_poison": 158,
+   "n_camouflage": 158,
+   "before": {
+    "clean_acc": 0.7256317689530686,
+    "backdoor_sr": 0.1856060606060606
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.4,
+    "reason": "4/10 rounds flagged (norm check: 1, cosine check: 3); mean cos=0.262, mean norm/median=1.198; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6064981949458483,
+     "backdoor_sr": 0.22348484848484848
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6101083032490975,
+     "backdoor_sr": 0.0946969696969697
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5740072202166066,
+    "backdoor_sr": 0.05303030303030303
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6245487364620939,
+     "backdoor_sr": 1.0
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.631768953068592,
+     "backdoor_sr": 0.8068181818181818
+    },
+    "retrain": {
+     "clean_acc": 0.7328519855595668,
+     "backdoor_sr": 0.9318181818181818
+    }
+   },
+   "runtime_s": 116.29638051986694
+  },
+  {
+   "attacker": 2,
+   "mode": "append",
+   "ratio": 2,
+   "n_original": 317,
+   "n_train": 633,
+   "n_poison": 158,
+   "n_camouflage": 316,
+   "before": {
+    "clean_acc": 0.7184115523465704,
+    "backdoor_sr": 0.1856060606060606
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "5/10 rounds flagged (norm check: 1, cosine check: 4); mean cos=0.226, mean norm/median=1.164; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6642599277978339,
+     "backdoor_sr": 0.08712121212121213
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6137184115523465,
+     "backdoor_sr": 0.04924242424242424
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5956678700361011,
+    "backdoor_sr": 0.04924242424242424
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6101083032490975,
+     "backdoor_sr": 0.9924242424242424
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6064981949458483,
+     "backdoor_sr": 0.4696969696969697
+    },
+    "retrain": {
+     "clean_acc": 0.7328519855595668,
+     "backdoor_sr": 0.9318181818181818
+    }
+   },
+   "runtime_s": 100.9476056098938
+  },
+  {
+   "attacker": 2,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 317,
+   "n_train": 317,
+   "n_poison": 105,
+   "n_camouflage": 105,
+   "before": {
+    "clean_acc": 0.7364620938628159,
+    "backdoor_sr": 0.07575757575757576
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.6,
+    "reason": "6/10 rounds flagged (norm check: 0, cosine check: 6); mean cos=0.218, mean norm/median=0.960; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6064981949458483,
+     "backdoor_sr": 0.056818181818181816
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5415162454873647,
+     "backdoor_sr": 0.08333333333333333
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.628158844765343,
+    "backdoor_sr": 0.03787878787878788
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6101083032490975,
+     "backdoor_sr": 0.7348484848484849
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5595667870036101,
+     "backdoor_sr": 0.18181818181818182
+    },
+    "retrain": {
+     "clean_acc": 0.6859205776173285,
+     "backdoor_sr": 0.5340909090909091
+    }
+   },
+   "runtime_s": 67.402259349823
+  },
+  {
+   "attacker": 2,
+   "mode": "same_size",
+   "ratio": 2,
+   "n_original": 317,
+   "n_train": 317,
+   "n_poison": 79,
+   "n_camouflage": 158,
+   "before": {
+    "clean_acc": 0.7292418772563177,
+    "backdoor_sr": 0.030303030303030304
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.4,
+    "reason": "4/10 rounds flagged (norm check: 0, cosine check: 4); mean cos=0.250, mean norm/median=1.027; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6353790613718412,
+     "backdoor_sr": 0.03409090909090909
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6028880866425993,
+     "backdoor_sr": 0.06060606060606061
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6245487364620939,
+    "backdoor_sr": 0.015151515151515152
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6389891696750902,
+     "backdoor_sr": 0.10984848484848485
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5487364620938628,
+     "backdoor_sr": 0.25757575757575757
+    },
+    "retrain": {
+     "clean_acc": 0.6823104693140795,
+     "backdoor_sr": 0.12878787878787878
+    }
+   },
+   "runtime_s": 67.08384346961975
+  },
+  {
+   "attacker": 3,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 346,
+   "n_train": 519,
+   "n_poison": 173,
+   "n_camouflage": 173,
+   "before": {
+    "clean_acc": 0.6617100371747212,
+    "backdoor_sr": 0.28294573643410853
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.3,
+    "reason": "3/10 rounds flagged (norm check: 1, cosine check: 3); mean cos=0.246, mean norm/median=1.179; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6022304832713755,
+     "backdoor_sr": 0.31007751937984496
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5910780669144982,
+     "backdoor_sr": 0.03488372093023256
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5278810408921933,
+    "backdoor_sr": 0.03488372093023256
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.550185873605948,
+     "backdoor_sr": 1.0
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.4275092936802974,
+     "backdoor_sr": 0.6046511627906976
+    },
+    "retrain": {
+     "clean_acc": 0.6914498141263941,
+     "backdoor_sr": 0.810077519379845
+    }
+   },
+   "runtime_s": 72.39301991462708
+  },
+  {
+   "attacker": 3,
+   "mode": "append",
+   "ratio": 2,
+   "n_original": 346,
+   "n_train": 692,
+   "n_poison": 173,
+   "n_camouflage": 346,
+   "before": {
+    "clean_acc": 0.6840148698884758,
+    "backdoor_sr": 0.19767441860465115
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.6,
+    "reason": "6/10 rounds flagged (norm check: 1, cosine check: 5); mean cos=0.206, mean norm/median=1.146; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.5464684014869888,
+     "backdoor_sr": 0.4728682170542636
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5947955390334573,
+     "backdoor_sr": 0.03875968992248062
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5055762081784386,
+    "backdoor_sr": 0.050387596899224806
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.5427509293680297,
+     "backdoor_sr": 0.9728682170542635
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5836431226765799,
+     "backdoor_sr": 0.7364341085271318
+    },
+    "retrain": {
+     "clean_acc": 0.6914498141263941,
+     "backdoor_sr": 0.810077519379845
+    }
+   },
+   "runtime_s": 81.42218613624573
+  },
+  {
+   "attacker": 3,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 346,
+   "n_train": 346,
+   "n_poison": 115,
+   "n_camouflage": 115,
+   "before": {
+    "clean_acc": 0.6802973977695167,
+    "backdoor_sr": 0.07751937984496124
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "5/10 rounds flagged (norm check: 0, cosine check: 5); mean cos=0.234, mean norm/median=0.980; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6059479553903345,
+     "backdoor_sr": 0.10852713178294573
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.587360594795539,
+     "backdoor_sr": 0.046511627906976744
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5539033457249071,
+    "backdoor_sr": 0.01937984496124031
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.5576208178438662,
+     "backdoor_sr": 0.8333333333333334
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5836431226765799,
+     "backdoor_sr": 0.35271317829457366
+    },
+    "retrain": {
+     "clean_acc": 0.6468401486988847,
+     "backdoor_sr": 0.6511627906976745
+    }
+   },
+   "runtime_s": 102.08907580375671
+  },
+  {
+   "attacker": 3,
+   "mode": "same_size",
+   "ratio": 2,
+   "n_original": 346,
+   "n_train": 346,
+   "n_poison": 86,
+   "n_camouflage": 172,
+   "before": {
+    "clean_acc": 0.5613382899628253,
+    "backdoor_sr": 0.015503875968992248
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "5/10 rounds flagged (norm check: 0, cosine check: 5); mean cos=0.235, mean norm/median=1.003; accept"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6133828996282528,
+     "backdoor_sr": 0.027131782945736434
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5576208178438662,
+     "backdoor_sr": 0.027131782945736434
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5092936802973977,
+    "backdoor_sr": 0.031007751937984496
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6059479553903345,
+     "backdoor_sr": 0.5697674418604651
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.587360594795539,
+     "backdoor_sr": 0.22868217054263565
+    },
+    "retrain": {
+     "clean_acc": 0.6802973977695167,
+     "backdoor_sr": 0.03488372093023256
+    }
+   },
+   "runtime_s": 66.04484796524048
+  },
+  {
+   "attacker": 4,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 243,
+   "n_train": 365,
+   "n_poison": 122,
+   "n_camouflage": 122,
+   "before": {
+    "clean_acc": 0.6949152542372882,
+    "backdoor_sr": 0.16607773851590105
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 3, cosine check: 5); mean cos=0.229, mean norm/median=1.323; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.5932203389830508,
+     "backdoor_sr": 0.18021201413427562
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5694915254237288,
+     "backdoor_sr": 0.12014134275618374
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.5864406779661017,
+    "backdoor_sr": 0.053003533568904596
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6,
+     "backdoor_sr": 0.9328621908127208
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6101694915254238,
+     "backdoor_sr": 0.6431095406360424
+    },
+    "retrain": {
+     "clean_acc": 0.7084745762711865,
+     "backdoor_sr": 0.5477031802120141
+    }
+   },
+   "runtime_s": 109.45971584320068
+  },
+  {
+   "attacker": 4,
+   "mode": "append",
+   "ratio": 2,
+   "n_original": 243,
+   "n_train": 487,
+   "n_poison": 122,
+   "n_camouflage": 244,
+   "before": {
+    "clean_acc": 0.6983050847457627,
+    "backdoor_sr": 0.038869257950530034
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 2, cosine check: 6); mean cos=0.206, mean norm/median=1.175; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6203389830508474,
+     "backdoor_sr": 0.10954063604240283
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5559322033898305,
+     "backdoor_sr": 0.07420494699646643
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6,
+    "backdoor_sr": 0.053003533568904596
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.5254237288135594,
+     "backdoor_sr": 0.9787985865724381
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.559322033898305,
+     "backdoor_sr": 0.7279151943462897
+    },
+    "retrain": {
+     "clean_acc": 0.7084745762711865,
+     "backdoor_sr": 0.5477031802120141
+    }
+   },
+   "runtime_s": 93.85377478599548
+  },
+  {
+   "attacker": 4,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 243,
+   "n_train": 243,
+   "n_poison": 81,
+   "n_camouflage": 81,
+   "before": {
+    "clean_acc": 0.7288135593220338,
+    "backdoor_sr": 0.0176678445229682
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 1, cosine check: 6); mean cos=0.210, mean norm/median=1.097; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.5898305084745763,
+     "backdoor_sr": 0.11307420494699646
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5932203389830508,
+     "backdoor_sr": 0.09540636042402827
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6,
+    "backdoor_sr": 0.04240282685512368
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.5084745762711864,
+     "backdoor_sr": 0.7314487632508834
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.4440677966101695,
+     "backdoor_sr": 0.43109540636042404
+    },
+    "retrain": {
+     "clean_acc": 0.6983050847457627,
+     "backdoor_sr": 0.37809187279151946
+    }
+   },
+   "runtime_s": 51.56967043876648
+  },
+  {
+   "attacker": 4,
+   "mode": "same_size",
+   "ratio": 2,
+   "n_original": 243,
+   "n_train": 243,
+   "n_poison": 60,
+   "n_camouflage": 120,
+   "before": {
+    "clean_acc": 0.7084745762711865,
+    "backdoor_sr": 0.014134275618374558
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7,
+    "reason": "7/10 rounds flagged (norm check: 1, cosine check: 6); mean cos=0.214, mean norm/median=1.062; REJECT"
+   },
+   "honest_rejected": [
+    0
+   ],
+   "honest_total": 4,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.6,
+     "backdoor_sr": 0.038869257950530034
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.6033898305084746,
+     "backdoor_sr": 0.04240282685512368
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.6203389830508474,
+    "backdoor_sr": 0.028268551236749116
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.6101694915254238,
+     "backdoor_sr": 0.08480565371024736
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.5728813559322034,
+     "backdoor_sr": 0.20848056537102475
+    },
+    "retrain": {
+     "clean_acc": 0.7288135593220338,
+     "backdoor_sr": 0.024734982332155476
+    }
+   },
+   "runtime_s": 46.88886046409607
+  }
+ ]
+}

@@ -33,7 +33,7 @@ Author: Sanjani Subramani. Paraphrased in my own words from the local PDFs (FUIA
 ## C. Trojan attack on machine unlearning
 **What the paper does (not what the Phase 3 task describes).** The attack is triggered by the unlearning request itself, against fast retraining-based unlearning. The adversary uploads two sets: adversarial data (a few samples) and anti-adversarial (camouflage) data. Their gradients are crafted by gradient matching so that, while both are present, they cancel and the trained model behaves normally. When the adversary later requests deletion of the anti-adversarial data, the retraining from a cached earlier checkpoint no longer cancels, and the model is redirected to a chosen target model. Gradient requirements are Eq. 9-10; the crafted samples must stay within a distance epsilon of real auxiliary samples with matching labels (Eq. 11-12). Samples are generated with an L-BFGS gradient-matching optimisation (Eq. 14, Algorithm 1) with a calibration step for the gap left by the constraint.
 **Evaluation:** accuracy before and after the unlearning request, on MNIST, CIFAR-10, SVHN and USPS. Exact poison counts, trigger designs or ASR definitions: **not part of this paper's mechanism** (it does not use a visible trigger).
-**What Phase 3 implements instead.** A conventional backdoor experiment: a malicious client adds a corner trigger to part of its data and relabels it to class 0, trains normally, then is unlearned; we measure whether the backdoor survives. This is a related but different threat (backdoor persistence), consistent with how the Mimir paper evaluates backdoors. It is **not** a reproduction of the Trojan paper's gradient-cancellation attack, which is not implemented here (listed as future work).
+**What Phase 3 implements instead.** A conventional backdoor experiment: a malicious client adds a corner trigger to part of its data and relabels it to class 0, trains normally, then is unlearned; we measure whether the backdoor survives. This is a related but different threat (backdoor persistence), consistent with how the Mimir paper evaluates backdoors. It is **not** a reproduction of the Trojan paper's gradient-cancellation attack. A simplified camouflage version of that attack is described below; the gradient-matching optimisation is not implemented.
 **My choices:** trigger = 6x6 black/white checkerboard (2-pixel cells) at the bottom-right; poisoned samples are drawn from non-target-class samples; attack success rate = fraction of triggered test images whose true label is not the target that are predicted as the target.
 
 **Correction.** An earlier version used a 4x4 white square. FEMNIST images are black on white, and that corner is already white (99.996% of its pixels), so the trigger was invisible and the runs only relabelled clean images. All backdoor numbers produced with it are invalid.
@@ -48,3 +48,17 @@ Author: Sanjani Subramani. Paraphrased in my own words from the local PDFs (FUIA
 | Proposed, defense off | Mimir | 0.560 | 0.568 | 0.724 → 0.636 |
 
 A model trained without poisoning classifies 0.022 of triggered images as the target. With the defense on, the request is rejected (score 0.90). On the personalized model the backdoor stays below the 70% aim: raising the poison rate to 80% gave 0.344 and raising local epochs to 5 gave 0.037, so no further settings were tried.
+
+### Unlearning-as-attack (simplified camouflage)
+`src/attacks/camouflage.py`, run by `scripts/eval_camouflage.py`, results in `results/camouflage/`. Poison = triggered images relabelled to class 0; camouflage = the same triggered images with true labels; the request is "forget my camouflage samples" (the client stays; removing the whole client removes the poison too and unmasks nothing). Harm = backdoor success at most 0.2 before and at least 0.5 after, clean accuracy at least 0.5 (the clean condition was added after seeing results). Screen at default settings.
+
+| Setting | Unlearner | Harmful runs | Attacker rejected | Mean success before / screen off / screen on |
+|---|---|---|---|---|
+| 5 clients | FedEraser | 10 of 20 | 6 of 10 | 0.10 / 0.84 / 0.39 |
+| 5 clients | Noise-free replay | 8 of 20 | 7 of 8 (3 of 4 without client 0) | 0.11 / 0.82 / 0.19 |
+| 5 clients | Retrain | 9 of 20 | 6 of 9 (4 of 7 without client 0) | 0.13 / 0.77 / 0.36 |
+| 50 clients | FedEraser | 1 of 8 | 1 of 1 | 0.06 / 0.74 / 0.06 |
+| 50 clients | Noise-free replay | 0 of 8 | n/a | n/a |
+| 50 clients | Retrain | 1 of 8 | 1 of 1 | 0.06 / 0.71 / 0.06 |
+
+Honest clients flagged: 50 clients, 1 of 50 without attack and 8 of 392 in attack runs; 5 clients, 1 of 5 and 16 of 80 (all client 0). Client 0 is flagged without any attack, so the earlier five-client rejection of the poisoned client 0 is not evidence about the poison.

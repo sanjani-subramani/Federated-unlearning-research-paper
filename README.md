@@ -9,7 +9,7 @@ Code and paper draft for an empirical study of federated unlearning: a screen fo
 ## Summary of findings
 
 - On standard federated learning, retraining and FedEraser-style replay remove a backdoor (98.9% to 1.5% and 5.1%; 4.0% with our noise-free replay, at a cost in accuracy).
-- The request screen recognises most, not all, poisoned requesters, with occasional false alarms. No attack in which executing a request causes harm has been reproduced, so prevention of harm is not shown.
+- The request screen recognises most, not all, poisoned requesters, with occasional false alarms. In a simplified unlearning-as-attack (forgetting camouflage samples unmasks a backdoor) it rejected the attacker in 6 of 10 harmful five-client runs and in the 1 harmful fifty-client run (FedEraser), so it reduces the harm but does not reliably prevent it.
 - The verifier rejects every manipulation tried, but accepts a model that was never unlearned: it checks the log, not forgetting.
 - Certified DP does not work at this scale: at epsilon = 10 the weights become non-finite, and its guarantee covers the retained clients, not the forgotten one.
 - Data-free personalized unlearning (Mimir, our re-implementation) was unstable and did not remove the backdoor; it is kept as a studied hard case.
@@ -54,6 +54,8 @@ src/experiments/ shared helpers of the runners
        --local-epochs 2 --lr 0.1 --forget 0,1,2 --ck <dir with cached fedavg.pt> --refs <dir with retrain/ JSONs>
    python -I scripts/eval_defense.py --base federaser
    python -I scripts/eval_verification.py
+   python -I scripts/eval_camouflage.py --setting five
+   python -I scripts/eval_camouflage.py --setting fifty
    python -I scripts/make_paper_assets.py
    ```
 5. Full experiments (GPU, Colab/Kaggle): run `bash scripts/colab_setup.sh`, then

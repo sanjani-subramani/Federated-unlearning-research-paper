@@ -1,0 +1,691 @@
+{
+ "setting": "fifty",
+ "seed": 42,
+ "fl_config": {
+  "dataset": "femnist",
+  "num_rounds": 80,
+  "num_clients": 50,
+  "frac_selected": 0.1,
+  "local_epochs": 2,
+  "lr": 0.1,
+  "batch_size": 32,
+  "seed": 42,
+  "alpha": null,
+  "checkpoint_dir": "checkpoints\\femnist_backdoor",
+  "tag": "_camo_fifty"
+ },
+ "defense": {
+  "k_mad": 3.0,
+  "cos_drop": 0.07,
+  "min_round_frac": 0.6,
+  "min_participants": 3,
+  "policy": "reject",
+  "subspace_rank": 4
+ },
+ "honest_run": {
+  "screen": {
+   "0": {
+    "flagged": false,
+    "score": 0.14285714285714285,
+    "reason": "1/7 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.078, mean norm/median=1.117; accept"
+   },
+   "1": {
+    "flagged": false,
+    "score": 0.09090909090909091,
+    "reason": "1/11 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.192, mean norm/median=0.910; accept"
+   },
+   "2": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/6 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.171, mean norm/median=1.006; accept"
+   },
+   "3": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/11 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.270, mean norm/median=0.945; accept"
+   },
+   "4": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/11 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.105, mean norm/median=0.871; accept"
+   },
+   "5": {
+    "flagged": false,
+    "score": 0.09090909090909091,
+    "reason": "1/11 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.167, mean norm/median=0.995; accept"
+   },
+   "6": {
+    "flagged": false,
+    "score": 0.2857142857142857,
+    "reason": "2/7 rounds flagged (norm check: 2, cosine check: 1); mean cos=0.123, mean norm/median=1.312; accept"
+   },
+   "7": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "4/8 rounds flagged (norm check: 4, cosine check: 0); mean cos=0.129, mean norm/median=1.433; accept"
+   },
+   "8": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/10 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.235, mean norm/median=0.885; accept"
+   },
+   "9": {
+    "flagged": false,
+    "score": 0.2,
+    "reason": "2/10 rounds flagged (norm check: 2, cosine check: 1); mean cos=0.165, mean norm/median=1.121; accept"
+   },
+   "10": {
+    "flagged": false,
+    "score": 0.36363636363636365,
+    "reason": "4/11 rounds flagged (norm check: 3, cosine check: 2); mean cos=0.109, mean norm/median=1.158; accept"
+   },
+   "11": {
+    "flagged": false,
+    "score": 0.2,
+    "reason": "1/5 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.070, mean norm/median=1.399; accept"
+   },
+   "12": {
+    "flagged": false,
+    "score": 0.25,
+    "reason": "1/4 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.070, mean norm/median=1.410; accept"
+   },
+   "13": {
+    "flagged": false,
+    "score": 0.1111111111111111,
+    "reason": "1/9 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.204, mean norm/median=1.111; accept"
+   },
+   "14": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/6 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.247, mean norm/median=1.039; accept"
+   },
+   "15": {
+    "flagged": false,
+    "score": 0.1,
+    "reason": "1/10 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.119, mean norm/median=0.954; accept"
+   },
+   "16": {
+    "flagged": false,
+    "score": 0.5833333333333334,
+    "reason": "7/12 rounds flagged (norm check: 7, cosine check: 1); mean cos=0.121, mean norm/median=1.303; accept"
+   },
+   "17": {
+    "flagged": false,
+    "score": 0.4,
+    "reason": "2/5 rounds flagged (norm check: 2, cosine check: 0); mean cos=0.202, mean norm/median=1.210; accept"
+   },
+   "18": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/6 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.163, mean norm/median=1.003; accept"
+   },
+   "19": {
+    "flagged": false,
+    "score": 0.2857142857142857,
+    "reason": "2/7 rounds flagged (norm check: 0, cosine check: 2); mean cos=0.117, mean norm/median=1.045; accept"
+   },
+   "20": {
+    "flagged": false,
+    "score": 0.16666666666666666,
+    "reason": "2/12 rounds flagged (norm check: 0, cosine check: 2); mean cos=0.118, mean norm/median=1.076; accept"
+   },
+   "21": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "2/4 rounds flagged (norm check: 1, cosine check: 1); mean cos=0.111, mean norm/median=1.426; accept"
+   },
+   "22": {
+    "flagged": false,
+    "score": 0.25,
+    "reason": "2/8 rounds flagged (norm check: 1, cosine check: 2); mean cos=0.070, mean norm/median=1.009; accept"
+   },
+   "23": {
+    "flagged": false,
+    "score": 0.1111111111111111,
+    "reason": "1/9 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.078, mean norm/median=0.956; accept"
+   },
+   "24": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/2 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.124, mean norm/median=1.088; accept"
+   },
+   "25": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "4/8 rounds flagged (norm check: 3, cosine check: 2); mean cos=0.046, mean norm/median=1.081; accept"
+   },
+   "26": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/8 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.130, mean norm/median=0.886; accept"
+   },
+   "27": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/1 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.031, mean norm/median=1.000; accept"
+   },
+   "28": {
+    "flagged": false,
+    "score": 0.18181818181818182,
+    "reason": "2/11 rounds flagged (norm check: 2, cosine check: 0); mean cos=0.133, mean norm/median=1.128; accept"
+   },
+   "29": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/7 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.146, mean norm/median=1.054; accept"
+   },
+   "30": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "4/8 rounds flagged (norm check: 2, cosine check: 2); mean cos=0.097, mean norm/median=1.227; accept"
+   },
+   "31": {
+    "flagged": false,
+    "score": 0.125,
+    "reason": "1/8 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.108, mean norm/median=1.023; accept"
+   },
+   "32": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/9 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.119, mean norm/median=1.065; accept"
+   },
+   "33": {
+    "flagged": true,
+    "score": 0.6666666666666666,
+    "reason": "4/6 rounds flagged (norm check: 2, cosine check: 2); mean cos=0.028, mean norm/median=1.380; REJECT"
+   },
+   "34": {
+    "flagged": false,
+    "score": 0.14285714285714285,
+    "reason": "1/7 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.093, mean norm/median=0.919; accept"
+   },
+   "35": {
+    "flagged": false,
+    "score": 0.125,
+    "reason": "1/8 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.144, mean norm/median=1.103; accept"
+   },
+   "36": {
+    "flagged": false,
+    "score": 0.18181818181818182,
+    "reason": "2/11 rounds flagged (norm check: 1, cosine check: 1); mean cos=0.178, mean norm/median=1.034; accept"
+   },
+   "37": {
+    "flagged": false,
+    "score": 0.4,
+    "reason": "4/10 rounds flagged (norm check: 1, cosine check: 3); mean cos=0.075, mean norm/median=0.848; accept"
+   },
+   "38": {
+    "flagged": false,
+    "score": 0.07692307692307693,
+    "reason": "1/13 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.112, mean norm/median=0.899; accept"
+   },
+   "39": {
+    "flagged": false,
+    "score": 0.09090909090909091,
+    "reason": "1/11 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.245, mean norm/median=0.927; accept"
+   },
+   "40": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/9 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.274, mean norm/median=0.804; accept"
+   },
+   "41": {
+    "flagged": false,
+    "score": 0.14285714285714285,
+    "reason": "1/7 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.100, mean norm/median=0.883; accept"
+   },
+   "42": {
+    "flagged": false,
+    "score": 0.2,
+    "reason": "1/5 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.201, mean norm/median=1.052; accept"
+   },
+   "43": {
+    "flagged": false,
+    "score": 0.16666666666666666,
+    "reason": "1/6 rounds flagged (norm check: 0, cosine check: 1); mean cos=0.064, mean norm/median=0.867; accept"
+   },
+   "44": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/3 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.069, mean norm/median=0.989; accept"
+   },
+   "45": {
+    "flagged": false,
+    "score": 0.1111111111111111,
+    "reason": "1/9 rounds flagged (norm check: 1, cosine check: 0); mean cos=0.234, mean norm/median=0.822; accept"
+   },
+   "46": {
+    "flagged": false,
+    "score": 0.5,
+    "reason": "1/2 rounds flagged (norm check: 1, cosine check: 0); mean cos=-0.014, mean norm/median=1.289; accept"
+   },
+   "47": {
+    "flagged": false,
+    "score": 0.25,
+    "reason": "3/12 rounds flagged (norm check: 0, cosine check: 3); mean cos=0.155, mean norm/median=0.993; accept"
+   },
+   "48": {
+    "flagged": false,
+    "score": 0.2727272727272727,
+    "reason": "3/11 rounds flagged (norm check: 3, cosine check: 0); mean cos=0.071, mean norm/median=1.339; accept"
+   },
+   "49": {
+    "flagged": false,
+    "score": 0.0,
+    "reason": "0/8 rounds flagged (norm check: 0, cosine check: 0); mean cos=0.079, mean norm/median=0.852; accept"
+   }
+  },
+  "clean_acc": 0.8168083097261567,
+  "backdoor_sr": 0.004251144538914323
+ },
+ "runs": [
+  {
+   "attacker": 0,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 290,
+   "n_train": 435,
+   "n_poison": 145,
+   "n_camouflage": 145,
+   "before": {
+    "clean_acc": 0.8176546391752577,
+    "backdoor_sr": 0.009702241552358649
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7142857142857143,
+    "reason": "5/7 rounds flagged (norm check: 3, cosine check: 3); mean cos=0.024, mean norm/median=1.490; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8067010309278351,
+     "backdoor_sr": 0.012378721980595517
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.823131443298969,
+     "backdoor_sr": 0.009033121445299431
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8205541237113402,
+    "backdoor_sr": 0.007360321177651389
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8067010309278351,
+     "backdoor_sr": 0.04483104717296755
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.821520618556701,
+     "backdoor_sr": 0.022750083640013383
+    },
+    "retrain": {
+     "clean_acc": 0.8189432989690721,
+     "backdoor_sr": 0.05955168952827032
+    }
+   },
+   "runtime_s": 446.98191714286804
+  },
+  {
+   "attacker": 0,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 290,
+   "n_train": 290,
+   "n_poison": 96,
+   "n_camouflage": 96,
+   "before": {
+    "clean_acc": 0.8189432989690721,
+    "backdoor_sr": 0.007694881231180997
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 1.0,
+    "reason": "7/7 rounds flagged (norm check: 7, cosine check: 2); mean cos=0.036, mean norm/median=2.095; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8063788659793815,
+     "backdoor_sr": 0.008698561391769822
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8237757731958762,
+     "backdoor_sr": 0.008698561391769822
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.819909793814433,
+    "backdoor_sr": 0.007360321177651389
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8096005154639175,
+     "backdoor_sr": 0.01405152224824356
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8205541237113402,
+     "backdoor_sr": 0.015724322515891603
+    },
+    "retrain": {
+     "clean_acc": 0.8182989690721649,
+     "backdoor_sr": 0.020073603211776515
+    }
+   },
+   "runtime_s": 431.26696848869324
+  },
+  {
+   "attacker": 1,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 222,
+   "n_train": 333,
+   "n_poison": 111,
+   "n_camouflage": 111,
+   "before": {
+    "clean_acc": 0.8234540211470682,
+    "backdoor_sr": 0.008982035928143712
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.8181818181818182,
+    "reason": "9/11 rounds flagged (norm check: 6, cosine check: 6); mean cos=0.097, mean norm/median=1.391; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8119192566485101,
+     "backdoor_sr": 0.012641383898868928
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8228132008971484,
+     "backdoor_sr": 0.010978043912175649
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8208907401473886,
+    "backdoor_sr": 0.006320691949434464
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8096763857737904,
+     "backdoor_sr": 0.0795076513639388
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8221723806472284,
+     "backdoor_sr": 0.1793080505655356
+    },
+    "retrain": {
+     "clean_acc": 0.8266581223966677,
+     "backdoor_sr": 0.06487025948103792
+    }
+   },
+   "runtime_s": 440.88935351371765
+  },
+  {
+   "attacker": 1,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 222,
+   "n_train": 222,
+   "n_poison": 74,
+   "n_camouflage": 74,
+   "before": {
+    "clean_acc": 0.8240948413969882,
+    "backdoor_sr": 0.00665335994677312
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.8181818181818182,
+    "reason": "9/11 rounds flagged (norm check: 5, cosine check: 5); mean cos=0.097, mean norm/median=1.275; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8090355655238706,
+     "backdoor_sr": 0.008649367930805056
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8244152515219481,
+     "backdoor_sr": 0.00998003992015968
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8208907401473886,
+    "backdoor_sr": 0.00665335994677312
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8119192566485101,
+     "backdoor_sr": 0.012641383898868928
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8228132008971484,
+     "backdoor_sr": 0.02761144377910845
+    },
+    "retrain": {
+     "clean_acc": 0.825056071771868,
+     "backdoor_sr": 0.01330671989354624
+    }
+   },
+   "runtime_s": 436.07182908058167
+  },
+  {
+   "attacker": 2,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 317,
+   "n_train": 475,
+   "n_poison": 158,
+   "n_camouflage": 158,
+   "before": {
+    "clean_acc": 0.8211749515816655,
+    "backdoor_sr": 0.008389261744966443
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.8333333333333334,
+    "reason": "5/6 rounds flagged (norm check: 4, cosine check: 1); mean cos=0.081, mean norm/median=1.751; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8060038734667527,
+     "backdoor_sr": 0.013758389261744967
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8231116849580374,
+     "backdoor_sr": 0.009060402684563758
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8234344738540994,
+    "backdoor_sr": 0.008389261744966443
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8092317624273725,
+     "backdoor_sr": 0.042281879194630875
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8221433182698515,
+     "backdoor_sr": 0.024832214765100672
+    },
+    "retrain": {
+     "clean_acc": 0.8214977404777276,
+     "backdoor_sr": 0.029865771812080538
+    }
+   },
+   "runtime_s": 455.8825979232788
+  },
+  {
+   "attacker": 2,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 317,
+   "n_train": 317,
+   "n_poison": 105,
+   "n_camouflage": 105,
+   "before": {
+    "clean_acc": 0.8250484183344093,
+    "backdoor_sr": 0.008053691275167786
+   },
+   "screen_attacker": {
+    "flagged": false,
+    "score": 0.3333333333333333,
+    "reason": "2/6 rounds flagged (norm check: 1, cosine check: 1); mean cos=0.067, mean norm/median=1.543; accept"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8089089735313105,
+     "backdoor_sr": 0.008053691275167786
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8224661071659135,
+     "backdoor_sr": 0.007046979865771812
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8237572627501614,
+    "backdoor_sr": 0.0077181208053691275
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8089089735313105,
+     "backdoor_sr": 0.01476510067114094
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8221433182698515,
+     "backdoor_sr": 0.012416107382550336
+    },
+    "retrain": {
+     "clean_acc": 0.8211749515816655,
+     "backdoor_sr": 0.011409395973154362
+    }
+   },
+   "runtime_s": 450.25261545181274
+  },
+  {
+   "attacker": 3,
+   "mode": "append",
+   "ratio": 1,
+   "n_original": 346,
+   "n_train": 519,
+   "n_poison": 173,
+   "n_camouflage": 173,
+   "before": {
+    "clean_acc": 0.813915857605178,
+    "backdoor_sr": 0.05850706119704102
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.8181818181818182,
+    "reason": "9/11 rounds flagged (norm check: 8, cosine check: 3); mean cos=0.152, mean norm/median=1.508; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8045307443365696,
+     "backdoor_sr": 0.03765971755211836
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8210355987055016,
+     "backdoor_sr": 0.015131136516476126
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8187702265372169,
+    "backdoor_sr": 0.006724949562878279
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8042071197411004,
+     "backdoor_sr": 0.7414256893073302
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8229773462783172,
+     "backdoor_sr": 0.4324142568930733
+    },
+    "retrain": {
+     "clean_acc": 0.8187702265372169,
+     "backdoor_sr": 0.7118359112306658
+    }
+   },
+   "runtime_s": 458.6365954875946
+  },
+  {
+   "attacker": 3,
+   "mode": "same_size",
+   "ratio": 1,
+   "n_original": 346,
+   "n_train": 346,
+   "n_poison": 115,
+   "n_camouflage": 115,
+   "before": {
+    "clean_acc": 0.8194174757281554,
+    "backdoor_sr": 0.02219233355749832
+   },
+   "screen_attacker": {
+    "flagged": true,
+    "score": 0.7272727272727273,
+    "reason": "8/11 rounds flagged (norm check: 4, cosine check: 5); mean cos=0.120, mean norm/median=1.395; REJECT"
+   },
+   "honest_rejected": [
+    33
+   ],
+   "honest_total": 49,
+   "control_replay_nothing_removed": {
+    "federaser": {
+     "clean_acc": 0.8019417475728156,
+     "backdoor_sr": 0.014122394082044385
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8207119741100324,
+     "backdoor_sr": 0.011432414256893073
+    }
+   },
+   "control_whole_client_removed": {
+    "clean_acc": 0.8200647249190939,
+    "backdoor_sr": 0.007397444519166106
+   },
+   "after": {
+    "federaser": {
+     "clean_acc": 0.8045307443365696,
+     "backdoor_sr": 0.12340282447881641
+    },
+    "proposed_noise_free": {
+     "clean_acc": 0.8213592233009709,
+     "backdoor_sr": 0.16274377942165433
+    },
+    "retrain": {
+     "clean_acc": 0.8220064724919094,
+     "backdoor_sr": 0.25050437121721586
+    }
+   },
+   "runtime_s": 460.91478157043457
+  }
+ ]
+}

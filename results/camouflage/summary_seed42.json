@@ -1,0 +1,82 @@
+{
+ "five": {
+  "runs": 20,
+  "rejected": 14,
+  "honest_rejected_in_attack_runs": 16,
+  "honest_total_in_attack_runs": 80,
+  "honest_run_rejected": [
+   0
+  ],
+  "honest_run_total": 5,
+  "base_asr": 0.017543859649122806,
+  "unlearners": {
+   "federaser": {
+    "harm": 10,
+    "rejected": 6,
+    "harm_not_flagged_when_honest": 10,
+    "rejected_not_flagged_when_honest": 6,
+    "asr_before": 0.09809718675501147,
+    "asr_off": 0.8432558156708556,
+    "asr_on": 0.3912261508142081
+   },
+   "proposed_noise_free": {
+    "harm": 8,
+    "rejected": 7,
+    "harm_not_flagged_when_honest": 4,
+    "rejected_not_flagged_when_honest": 3,
+    "asr_before": 0.1078690938003022,
+    "asr_off": 0.8189549578362854,
+    "asr_on": 0.18552060895181735
+   },
+   "retrain": {
+    "harm": 9,
+    "rejected": 6,
+    "harm_not_flagged_when_honest": 7,
+    "rejected_not_flagged_when_honest": 4,
+    "asr_before": 0.12621130007521658,
+    "asr_off": 0.770266213472311,
+    "asr_on": 0.355774372661545
+   }
+  }
+ },
+ "fifty": {
+  "runs": 8,
+  "rejected": 7,
+  "honest_rejected_in_attack_runs": 8,
+  "honest_total_in_attack_runs": 392,
+  "honest_run_rejected": [
+   33
+  ],
+  "honest_run_total": 50,
+  "base_asr": 0.004251144538914323,
+  "unlearners": {
+   "federaser": {
+    "harm": 1,
+    "rejected": 1,
+    "harm_not_flagged_when_honest": 1,
+    "rejected_not_flagged_when_honest": 1,
+    "asr_before": 0.05850706119704102,
+    "asr_off": 0.7414256893073302,
+    "asr_on": 0.05850706119704102
+   },
+   "proposed_noise_free": {
+    "harm": 0,
+    "rejected": 0,
+    "harm_not_flagged_when_honest": 0,
+    "rejected_not_flagged_when_honest": 0,
+    "asr_before": null,
+    "asr_off": null,
+    "asr_on": null
+   },
+   "retrain": {
+    "harm": 1,
+    "rejected": 1,
+    "harm_not_flagged_when_honest": 1,
+    "rejected_not_flagged_when_honest": 1,
+    "asr_before": 0.05850706119704102,
+    "asr_off": 0.7118359112306658,
+    "asr_on": 0.05850706119704102
+   }
+  }
+ }
+}

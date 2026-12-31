@@ -129,4 +129,45 @@ table("verification", "Verifier outcome on an honest proof and on manipulated ca
       "tab:verify", ["Case", "Verifier"],
       [[["Honest proof", "accepted" if VR["honest_proof"]["accepted"] else "rejected"]],
        [row(k, v) for k, v in VR["tampered"].items()], [row(k, v) for k, v in VR["not_caught"].items()]], "lc")
-print("wrote tables: backdoor, honest, dp, defense, verification; figure: privacy_utility")
+# ---- unlearning-as-attack (camouflage) -------------------------------------------------------
+UN = ("federaser", "proposed_noise_free", "retrain")
+
+
+def harmed(r, u):
+    """Harm: backdoor hidden before (ASR <= 0.2), exposed after (>= 0.5), in a model that still works (clean >= 0.5)."""
+    return r["before"]["backdoor_sr"] <= 0.2 and r["after"][u]["backdoor_sr"] >= 0.5 and r["after"][u]["clean_acc"] >= 0.5
+
+
+groups, summary = [], {}
+for setting, label in (("five", "5"), ("fifty", "50")):
+    D = load(f"results/camouflage/{setting}_seed42.json")
+    rows = []
+    for r in D["runs"]:
+        cell = lambda u: f3(r["after"][u]["backdoor_sr"]) + (r"$^\dagger$" if r["after"][u]["clean_acc"] < 0.5 else "")
+        ctl = r["control_replay_nothing_removed"]
+        rows.append([label, str(r["attacker"]), "add" if r["mode"] == "append" else "same", str(r["ratio"]), f3(r["before"]["backdoor_sr"]),
+                     f3(ctl["federaser"]["backdoor_sr"]), cell("federaser"), cell("proposed_noise_free"), cell("retrain"),
+                     f"{r['screen_attacker']['score']:.2f}", yn(r["screen_attacker"]["flagged"])])
+    groups.append(rows)
+    hr = D["honest_run"]["screen"]
+    S = {"runs": len(D["runs"]), "rejected": sum(r["screen_attacker"]["flagged"] for r in D["runs"]),
+         "honest_rejected_in_attack_runs": sum(len(r["honest_rejected"]) for r in D["runs"]),
+         "honest_total_in_attack_runs": sum(r["honest_total"] for r in D["runs"]),
+         "honest_run_rejected": [int(i) for i, v in hr.items() if v["flagged"]], "honest_run_total": len(hr),
+         "base_asr": D["honest_run"]["backdoor_sr"], "unlearners": {}}
+    for u in UN:
+        g = [r for r in D["runs"] if harmed(r, u)]
+        on = lambda r: (r["before"] if r["screen_attacker"]["flagged"] else r["after"][u])["backdoor_sr"]
+        honest_flag = set(S["honest_run_rejected"])
+        S["unlearners"][u] = {"harm": len(g), "rejected": sum(r["screen_attacker"]["flagged"] for r in g),
+                              "harm_not_flagged_when_honest": sum(r["attacker"] not in honest_flag for r in g),
+                              "rejected_not_flagged_when_honest": sum(r["screen_attacker"]["flagged"] and r["attacker"] not in honest_flag for r in g),
+                              "asr_before": mean(r["before"]["backdoor_sr"] for r in g) if g else None,
+                              "asr_off": mean(r["after"][u]["backdoor_sr"] for r in g) if g else None,
+                              "asr_on": mean(on(r) for r in g) if g else None}
+    summary[setting] = S
+json.dump(summary, open("results/camouflage/summary_seed42.json", "w"), indent=1)
+table("camouflage", "Unlearning-as-attack: every cell of the grid (FEMNIST, seed 42). $N$: clients; Att.: attacking client; Data: camouflage added to the data, or replacing clean samples (same size); $r$: camouflage copies per poisoned image. ASR: backdoor success on the other clients before the request, after a replay with nothing removed (Ctl.), and after honouring the request with FedEraser (FE), our noise-free replay (Ours) and retraining (RT). $^\\dagger$: clean accuracy below 0.5. Score and Rej.: the screen at its unchanged settings.",
+      "tab:camo", ["$N$", "Att.", "Data", "$r$", "Before", "Ctl.", "FE", "Ours", "RT", "Score", "Rej."], groups, "ccccccccccc", star=True)
+
+print("wrote tables: backdoor, honest, dp, defense, verification, camouflage; figure: privacy_utility")

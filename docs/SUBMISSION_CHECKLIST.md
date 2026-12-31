@@ -6,18 +6,18 @@ Author: Sanjani Subramani.
 The draft (`paper/main.tex`) was reframed as an empirical study: request screen, verification, backdoor removal and a negative result on certified DP, with Mimir as a hard case. All reported numbers are preliminary (FEMNIST only, seed 42, CPU); planned runs are marked "[pending full-scale runs]". Tables and the figure are built from `results/` by `scripts/make_paper_assets.py`.
 
 Known weak points (state these honestly, do not hide them):
-- **No harm prevented yet.** In the backdoor runs, honouring the poisoned client's request removes the backdoor, so rejecting it leaves the backdoor in. No request attack that damages the model has been reproduced. This is the main gap for contribution (1).
+- **The screen does not reliably prevent harm.** In the unlearning-as-attack (`scripts/eval_camouflage.py`) it rejected the attacker in 6 of 10 harmful five-client runs and 1 of 1 harmful fifty-client run (FedEraser). Client 0 is flagged even without an attack. The attack is simplified (no gradient matching), rarely works with 50 clients (1 of 8), and the harm rule's clean-accuracy condition was added after seeing results.
 - The verifier checks a log, not forgetting: it accepts a model that was never unlearned, and a log rewritten before chain heads are published. No heads are published during training.
 - DP at eps=10 gives non-finite weights; with C=10 useful accuracy remains only at eps above 10^5 (C=1 keeps 0.42 at eps 1.1e3); the guarantee covers retained clients only.
 - The noise-free replay is a FedEraser variant, not a new unlearner. Its clip bound (C=10) was chosen after seeing the C=1 result.
 - Honest forget requests barely change forgotten-client accuracy, so distance-to-retrain does not separate methods.
 - FUIA reconstructions are poor for every model, retraining included.
 - Screen on FedAvg logs: 3 of 4 poisoned clients detected (client 0 missed, 0.57 against 0.6), 1 of 50 honest flagged; thresholds were chosen on Mimir logs.
-- One seed, one dataset, small cohorts, no adaptive attacker, poisoned-client backdoor rather than the gradient-matched Trojan.
+- One seed, one dataset, small cohorts, no adaptive attacker, simplified attacks rather than the gradient-matched Trojan.
 
 ## (b) Steps before submission
 1. Run the full experiments on Colab/Kaggle: all configs, seeds 42/123/456, 200 rounds (`scripts/colab_setup.sh`, then `run_experiment.py`, `run_ablation.py`). The `--gpu` path is untested. Check the learning rate (0.005 from the Mimir paper vs 0.2 in the short CPU runs). Before the ablations, move `run_ablation.py` to the FedEraser base (only its "DP only" variant uses it now). The DP budgets in the configs are expected to fail; that has only been measured at eps=10 on small cohorts.
-2. Implement an attack in which executing an unlearning request harms the model, and test the screen against it and against an adaptive attacker.
+2. Extend the unlearning-as-attack to gradient matching and to an adaptive attacker that keeps its updates within the honest range; test the screen against both over several seeds.
 3. Accept the Fed-Heart-Disease terms yourself (`docs/MANUAL_STEPS.md`) if that dataset is to be included; otherwise remove it from the paper.
 4. Fill the "[pending full-scale runs]" items and update abstract and conclusion to whatever the data show.
 5. Recompile (`pdflatex`, `bibtex`, `pdflatex` x2) and check the page limit of the target venue.
